@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "title": "Lucas Matias Neto Anjo | Desenvolvedor Full-stack",
+    "description": "Desenvolvedor full-stack especializado em engenharia de software e sistemas de informação."
+  },
+  "nav": {
+    "about": "Sobre",
+    "skills": "Habilidades",
+    "projects": "Projetos",
+    "experience": "Experiência",
+    "contact": "Contato"
+  },
+  "hero": {
+    "greeting": "Olá, eu sou Lucas Matias Neto Anjo.",
+    "tagline": "Desenvolvedor de software full-stack.",
+    "description": "Focado em aplicações web escaláveis, sistemas empresariais e soluções blockchain.",
+    "viewProjects": "Ver Projetos",
+    "contactMe": "Entre em Contato",
+    "scroll": "Ver mais"
+  },
+  "about": {
+    "title": "Sobre",
+    "heading": "Desenvolvedor full-stack focado em engenharia de software, sistemas de informação e produtos digitais confiáveis.",
+    "description1": "Atualmente cursando o Mestrado em Engenharia de Software e Sistemas de Informação na Universidade de Coimbra, após a Licenciatura em Engenharia Informática.",
+    "description2": "Experiência prática em todo o ciclo de desenvolvimento - da arquitetura ao deployment - além de projetos de chatbot com IA e blockchain e liderança em eventos técnicos.",
+    "highlights": {
+      "cleanCode": {
+        "title": "Engenharia de Software",
+        "description": "Sistemas manuteníveis, arquitetura clara e entrega com qualidade."
+      },
+      "designDriven": {
+        "title": "Blockchain e IA",
+        "description": "Apps descentralizadas e um chatbot de IA para conhecimento corporativo."
+      },
+      "performance": {
+        "title": "Entrega Full-Stack",
+        "description": "De protótipos a deploys em produção e otimização."
+      }
+    }
+  },
+  "skills": {
+    "title": "Habilidades e Tecnologias",
+    "categories": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "tools": "Ferramentas e DevOps",
+      "other": "Outros"
+    }
+  },
+  "projects": {
+    "title": "Projetos em Destaque",
+    "viewLive": "Ver {title} ao vivo",
+    "viewGithub": "Ver {title} no GitHub"
+  },
+  "experience": {
+    "title": "Experiência",
+    "at": "na",
+    "viewResume": "Ver Currículo Completo",
+    "items": [
+      {
+        "period": "Jul 2024 - Presente",
+        "role": "Desenvolvedor Full-Stack",
+        "company": "Sumcap",
+        "url": "https://sumcap.xyz",
+        "description": "Projeto e implementação de soluções de software completas, desde a arquitetura do sistema até o deployment em produção, garantindo escalabilidade e integração com infraestrutura existente. Contribuição em todo o ciclo de desenvolvimento incluindo codificação, testes, deployment, manutenção e otimização.",
+        "technologies": [
+          "Arquitetura",
+          "Full-Stack",
+          "Testes",
+          "Deployment"
+        ]
+      },
+      {
+        "period": "Nov 2024 - Ago 2025",
+        "role": "Estagiário de Tese de Mestrado",
+        "company": "Sonae MC",
+        "url": "https://mc.sonae.pt",
+        "description": "Desenvolvimento de um chatbot MVP com IA para responder questões sobre arquitetura empresarial relacionadas com aplicações, infraestrutura e ativos de TI, simplificando o acesso ao conhecimento arquitetural.",
+        "technologies": [
+          "IA",
+          "Chatbot",
+          "Arquitetura Empresarial",
+          "Base de Conhecimento"
+        ]
+      },
+      {
+        "period": "Jun 2023 - Set 2024",
+        "role": "Desenvolvedor Sénior",
+        "company": "jeKnowledge",
+        "url": "https://jeknowledge.com/",
+        "description": "Desenvolvimento e manutenção de aplicações web usando Django e React, garantindo qualidade de código, performance e confiabilidade.",
+        "technologies": [
+          "Django",
+          "React",
+          "Aplicações Web",
+          "Performance"
+        ]
+      },
+      {
+        "period": "Set 2023 - Jun 2024",
+        "role": "Gestor de Eventos",
+        "company": "Coimbra.Blockchain and Everything.FI",
+        "url": "https://x.com/coimblockchain",
+        "companies": [
+          {
+            "name": "Coimbra.Blockchain",
+            "url": "https://x.com/coimblockchain"
+          },
+          {
+            "name": "Everything.FI",
+            "url": "https://everything.fi"
+          }
+        ],
+        "description": "Organização de eventos e workshops de blockchain e fintech, gerindo logística, orçamentos e coordenação de oradores para aumentar o envolvimento dos participantes.",
+        "technologies": [
+          "Eventos",
+          "Workshops",
+          "Fintech",
+          "Logística"
+        ]
+      },
+      {
+        "period": "Jun 2023 - Jun 2024",
+        "role": "Coordenador de Relações Externas",
+        "company": "Núcleo de Estudantes de Informática (AAC)",
+        "url": "https://nei.dei.uc.pt/",
+        "description": "Desenvolvimento de parcerias estratégicas com empresas e instituições, coordenando comunicação externa e eventos para promover iniciativas junto dos estudantes.",
+        "technologies": [
+          "Parcerias",
+          "Comunicação",
+          "Eventos"
+        ]
+      },
+      {
+        "period": "Jul 2022 - Jul2024",
+        "role": "Membro da Equipa Organizadora",
+        "company": "ETHLisbon",
+        "url": "https://ethlisbon.org/",
+        "description": "Recrutamento e gestão de aproximadamente 50 voluntários para um hackathon web3 com mais de 1.000 participantes, garantindo execução suave do evento e experiência dos participantes.",
+        "technologies": [
+          "Operações de Hackathon",
+          "Gestão de Voluntários",
+          "Web3"
+        ]
+      },
+      {
+        "period": "Jul 2022 - 2024",
+        "role": "Aprendiz de Engenheiro Blockchain",
+        "company": "Subvisual",
+        "url": "https://subvisual.com/",
+        "description": "Projeto e desenvolvimento de bots de investimento descentralizados usando Solidity e React numa equipa de 4 desenvolvedores, permitindo estratégias de trading automatizadas em mercados baseados em blockchain.",
+        "technologies": [
+          "Solidity",
+          "React",
+          "Blockchain",
+          "DeFi"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Entre em Contato",
+    "heading": "Vamos trabalhar juntos.",
+    "description": "Tem um projeto em mente ou quer colaborar em soluções web, IA ou blockchain? Vamos conversar.",
+    "form": {
+      "name": "Nome",
+      "namePlaceholder": "Seu nome",
+      "email": "Email",
+      "emailPlaceholder": "seu@email.com",
+      "message": "Mensagem",
+      "messagePlaceholder": "Conte-me sobre seu projeto...",
+      "send": "Enviar Mensagem",
+      "sending": "Enviando...",
+      "sent": "Mensagem Enviada!"
+    },
+    "email": "Email",
+    "location": "Localização",
+    "socials": "Redes Sociais"
+  },
+  "footer": {
+    "designedBy": "Desenhado e construído por Lucas Matias Neto Anjo",
+    "backToTop": "Voltar ao topo",
+    "builtWith": "Construído com Next.js & Tailwind CSS"
+  },
+  "common": {
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "switchToLight": "Alternar para modo claro",
+    "switchToDark": "Alternar para modo escuro"
+  }
+}

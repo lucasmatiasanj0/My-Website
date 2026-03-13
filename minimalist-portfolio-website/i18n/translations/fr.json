@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "title": "Lucas Matias Neto Anjo | Développeur Full-stack",
+    "description": "Développeur full-stack spécialisé en ingénierie logicielle et systèmes d'information."
+  },
+  "nav": {
+    "about": "À propos",
+    "skills": "Compétences",
+    "projects": "Projets",
+    "experience": "Expérience",
+    "contact": "Contact"
+  },
+  "hero": {
+    "greeting": "Salut, je suis Lucas Matias Neto Anjo.",
+    "tagline": "Développeur logiciel full-stack.",
+    "description": "Focalisé sur des applications web évolutives, des systèmes d'entreprise et des solutions blockchain.",
+    "viewProjects": "Voir les Projets",
+    "contactMe": "Me Contacter",
+    "scroll": "Défiler"
+  },
+  "about": {
+    "title": "À propos",
+    "heading": "Développeur full-stack axé sur l'ingénierie logicielle, les systèmes d'information et des produits numériques fiables.",
+    "description1": "Actuellement en Master d'ingénierie logicielle et systèmes d'information à l'Université de Coimbra, après une Licence en ingénierie informatique.",
+    "description2": "Expérience complète du cycle de développement - de l'architecture au déploiement - ainsi que des projets de chatbot IA et blockchain et la gestion d'événements techniques.",
+    "highlights": {
+      "cleanCode": {
+        "title": "Ingénierie Logicielle",
+        "description": "Systèmes maintenables, architecture claire et livraison de qualité."
+      },
+      "designDriven": {
+        "title": "Blockchain & IA",
+        "description": "Applications décentralisées et un chatbot IA pour la connaissance d'entreprise."
+      },
+      "performance": {
+        "title": "Livraison Full-Stack",
+        "description": "Du prototype aux déploiements en production et à l'optimisation."
+      }
+    }
+  },
+  "skills": {
+    "title": "Compétences et Technologies",
+    "categories": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "tools": "Outils et DevOps",
+      "other": "Autres"
+    }
+  },
+  "projects": {
+    "title": "Projets en Vedette",
+    "viewLive": "Voir {title} en direct",
+    "viewGithub": "Voir {title} sur GitHub"
+  },
+  "experience": {
+    "title": "Expérience",
+    "at": "chez",
+    "viewResume": "Voir le CV Complet",
+    "items": [
+      {
+        "period": "Jul 2024 - Présent",
+        "role": "Développeur Full-Stack",
+        "company": "Sumcap",
+        "url": "https://sumcap.xyz",
+        "description": "Conception et implémentation de solutions logicielles complètes, de l'architecture système au déploiement en production, garantissant l'évolutivité et l'intégration avec l'infrastructure existante. Contribution sur tout le cycle de développement incluant codage, tests, déploiement, maintenance et optimisation.",
+        "technologies": [
+          "Architecture",
+          "Full-Stack",
+          "Tests",
+          "Déploiement"
+        ]
+      },
+      {
+        "period": "Nov 2024 - Août 2025",
+        "role": "Stagiaire de Thèse de Master",
+        "company": "Sonae MC",
+        "url": "https://mc.sonae.pt",
+        "description": "Développement d'un chatbot MVP alimenté par l'IA pour répondre aux questions sur l'architecture d'entreprise concernant les applications, l'infrastructure et les actifs informatiques, simplifiant l'accès aux connaissances architecturales.",
+        "technologies": [
+          "IA",
+          "Chatbot",
+          "Architecture d'Entreprise",
+          "Base de Connaissances"
+        ]
+      },
+      {
+        "period": "Juin 2023 - Sep 2024",
+        "role": "Développeur Logiciel Senior",
+        "company": "jeKnowledge",
+        "url": "https://jeknowledge.com/",
+        "description": "Développement et maintenance d'applications web utilisant Django et React, garantissant la qualité du code, les performances et la fiabilité.",
+        "technologies": [
+          "Django",
+          "React",
+          "Applications Web",
+          "Performance"
+        ]
+      },
+      {
+        "period": "Sep 2023 - Juin 2024",
+        "role": "Gestionnaire d'Événements",
+        "company": "Coimbra.Blockchain and Everything.FI",
+        "url": "https://x.com/coimblockchain",
+        "companies": [
+          {
+            "name": "Coimbra.Blockchain",
+            "url": "https://x.com/coimblockchain"
+          },
+          {
+            "name": "Everything.FI",
+            "url": "https://everything.fi"
+          }
+        ],
+        "description": "Organisation d'événements et d'ateliers blockchain et fintech, gestion de la logistique, des budgets et de la coordination des conférenciers pour accroître l'engagement des participants.",
+        "technologies": [
+          "Événements",
+          "Ateliers",
+          "Fintech",
+          "Logistique"
+        ]
+      },
+      {
+        "period": "Juin 2023 - Juin 2024",
+        "role": "Coordinateur des Relations Extérieures",
+        "company": "Núcleo de Estudantes de Informática (AAC)",
+        "url": "https://nei.dei.uc.pt/",
+        "description": "Développement de partenariats stratégiques avec des entreprises et des institutions, coordination de la communication externe et des événements pour promouvoir des initiatives auprès des étudiants.",
+        "technologies": [
+          "Partenariats",
+          "Communication",
+          "Événements"
+        ]
+      },
+      {
+        "period": "Jul 2022 - Présent",
+        "role": "Membre de l'Équipe d'Organisation",
+        "company": "ETHLisbon",
+        "url": "https://ethlisbon.org/",
+        "description": "Recrutement et gestion d'environ 50 bénévoles pour un hackathon web3 avec plus de 1 000 participants, assurant une exécution fluide de l'événement et une expérience optimale pour les participants.",
+        "technologies": [
+          "Opérations de Hackathon",
+          "Gestion des Bénévoles",
+          "Web3"
+        ]
+      },
+      {
+        "period": "Jul 2022 - 2024",
+        "role": "Apprenti Ingénieur Blockchain",
+        "company": "Subvisual",
+        "url": "https://subvisual.com/",
+        "description": "Conception et développement de bots d'investissement décentralisés utilisant Solidity et React au sein d'une équipe de 4 développeurs, permettant des stratégies de trading automatisées sur les marchés basés sur la blockchain.",
+        "technologies": [
+          "Solidity",
+          "React",
+          "Blockchain",
+          "DeFi"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Entrer en Contact",
+    "heading": "Travaillons ensemble.",
+    "description": "Vous avez un projet ou souhaitez collaborer sur des solutions web, IA ou blockchain ? Parlons-en.",
+    "form": {
+      "name": "Nom",
+      "namePlaceholder": "Votre nom",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "message": "Message",
+      "messagePlaceholder": "Parlez-moi de votre projet...",
+      "send": "Envoyer le Message",
+      "sending": "Envoi en cours...",
+      "sent": "Message Envoyé !"
+    },
+    "email": "Email",
+    "location": "Localisation",
+    "socials": "Réseaux Sociaux"
+  },
+  "footer": {
+    "designedBy": "Conçu et construit par Lucas Matias Neto Anjo",
+    "backToTop": "Retour en haut",
+    "builtWith": "Construit avec Next.js & Tailwind CSS"
+  },
+  "common": {
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "switchToLight": "Passer en mode clair",
+    "switchToDark": "Passer en mode sombre"
+  }
+}

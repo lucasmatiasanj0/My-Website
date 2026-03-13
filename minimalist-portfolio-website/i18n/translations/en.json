@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "title": "Lucas Matias Neto Anjo | Full-Stack Software Developer",
+    "description": "Full-stack software developer specializing in software engineering and information systems."
+  },
+  "nav": {
+    "about": "About",
+    "skills": "Skills",
+    "projects": "Projects",
+    "experience": "Experience",
+    "contact": "Contact"
+  },
+  "hero": {
+    "greeting": "Hi, I'm Lucas Matias Neto Anjo.",
+    "tagline": "Full-stack software developer.",
+    "description": "Focused on scalable web applications, enterprise systems, and blockchain solutions.",
+    "viewProjects": "View Projects",
+    "contactMe": "Contact Me",
+    "scroll": "Scroll"
+  },
+  "about": {
+    "title": "About",
+    "heading": "Full-stack software developer focused on software engineering, information systems, and reliable digital products.",
+    "description1": "Currently pursuing a Master's in Software Engineering and Information Systems at the University of Coimbra, after completing a Bachelor's in Informatics Engineering.",
+    "description2": "Hands-on experience across the full lifecycle - from system architecture to deployment - plus AI chatbot and blockchain projects and technical event leadership.",
+    "highlights": {
+      "cleanCode": {
+        "title": "Software Engineering",
+        "description": "Maintainable systems, clear architecture, and quality-focused delivery."
+      },
+      "designDriven": {
+        "title": "Blockchain & AI",
+        "description": "Decentralized apps and an AI chatbot MVP for enterprise knowledge."
+      },
+      "performance": {
+        "title": "Full-Stack Delivery",
+        "description": "From prototypes to production deployments and optimization."
+      }
+    }
+  },
+  "skills": {
+    "title": "Skills & Technologies",
+    "categories": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "tools": "Tools & DevOps",
+      "other": "Other"
+    }
+  },
+  "projects": {
+    "title": "Featured Projects",
+    "viewLive": "View {title} live",
+    "viewGithub": "View {title} on GitHub"
+  },
+  "experience": {
+    "title": "Experience",
+    "at": "at",
+    "viewResume": "View Full Resume",
+    "items": [
+      {
+        "period": "Jul 2024 - Present",
+        "role": "Full-Stack Software Developer",
+        "company": "Sumcap",
+        "url": "https://sumcap.xyz",
+        "description": "Design and implement complete software solutions from system architecture to production deployment, ensuring scalability and integration with existing infrastructure. Contribute across the full development lifecycle including coding, testing, deployment, maintenance, and optimization.",
+        "technologies": [
+          "Architecture",
+          "Full-Stack",
+          "Testing",
+          "Deployment"
+        ]
+      },
+      {
+        "period": "Nov 2024 - Aug 2025",
+        "role": "Master Thesis Intern",
+        "company": "Sonae MC",
+        "url": "https://mc.sonae.pt",
+        "description": "Developed an AI-powered chatbot MVP to answer enterprise architecture questions about applications, infrastructure, and IT assets, streamlining access to architectural knowledge.",
+        "technologies": [
+          "AI",
+          "Chatbot",
+          "Enterprise Architecture",
+          "Knowledge Base"
+        ]
+      },
+      {
+        "period": "Jun 2023 - Sep 2024",
+        "role": "Senior Software Developer",
+        "company": "jeKnowledge",
+        "url": "https://jeknowledge.com/",
+        "description": "Develop and maintain web applications using Django and React, ensuring code quality, performance, and reliability.",
+        "technologies": [
+          "Django",
+          "React",
+          "Web Apps",
+          "Performance"
+        ]
+      },
+      {
+        "period": "Sep 2023 - Jun 2024",
+        "role": "Event Manager",
+        "company": "Coimbra.Blockchain and Everything.FI",
+        "url": "https://x.com/coimblockchain",
+        "companies": [
+          {
+            "name": "Coimbra.Blockchain",
+            "url": "https://x.com/coimblockchain"
+          },
+          {
+            "name": "Everything.FI",
+            "url": "https://everything.fi"
+          }
+        ],
+        "description": "Organized blockchain and fintech events and workshops, managing logistics, budgets, and speaker coordination to boost participant engagement.",
+        "technologies": [
+          "Events",
+          "Workshops",
+          "Fintech",
+          "Logistics"
+        ]
+      },
+      {
+        "period": "Jun 2023 - Jun 2024",
+        "role": "External Relations Coordinator",
+        "company": "Nucleo de Estudantes de Informatica (AAC)",
+        "url": "https://nei.dei.uc.pt/",
+        "description": "Developed strategic partnerships with companies and institutions while coordinating external communication and events to promote initiatives to students.",
+        "technologies": [
+          "Partnerships",
+          "Communications",
+          "Events"
+        ]
+      },
+      {
+        "period": "Jul 2022 - Jul 2024",
+        "role": "Organizing Team Member",
+        "company": "ETHLisbon",
+        "url": "https://ethlisbon.org/",
+        "description": "Recruited and managed approximately 50 volunteers for a web3 hackathon with over 1,000 participants, ensuring smooth event execution and participant experience.",
+        "technologies": [
+          "Hackathon Ops",
+          "Volunteer Management",
+          "Web3"
+        ]
+      },
+      {
+        "period": "Jul 2022 - 2024",
+        "role": "Blockchain Engineer Apprentice",
+        "company": "Subvisual",
+        "url": "https://subvisual.com/",
+        "description": "Designed and developed decentralized investment bots using Solidity and React within a team of 4 developers, enabling automated trading strategies on blockchain-based markets.",
+        "technologies": [
+          "Solidity",
+          "React",
+          "Blockchain",
+          "DeFi"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "title": "Get in Touch",
+    "heading": "Let's work together.",
+    "description": "Have a project in mind or want to collaborate on web, AI, or blockchain solutions? Let's talk.",
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailPlaceholder": "your@email.com",
+      "message": "Message",
+      "messagePlaceholder": "Tell me about your project...",
+      "send": "Send Message",
+      "sending": "Sending...",
+      "sent": "Message Sent!"
+    },
+    "email": "Email",
+    "location": "Location",
+    "socials": "Socials"
+  },
+  "footer": {
+    "designedBy": "Designed & built by Lucas Matias Neto Anjo",
+    "backToTop": "Back to top",
+    "builtWith": "Built with Next.js & Tailwind CSS"
+  },
+  "common": {
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  }
+}
