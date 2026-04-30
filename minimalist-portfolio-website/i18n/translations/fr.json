@@ -187,5 +187,40 @@
     "closeMenu": "Fermer le menu",
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre"
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "Assistant portfolio",
+    "openChat": "Ouvrir le chat",
+    "closeChat": "Fermer le chat",
+    "placeholder": "Posez une question…",
+    "send": "Envoyer le message",
+    "thinking": "Réflexion…",
+    "disclaimer": "Les réponses sont générées par une IA à partir d'une courte biographie. Vérifiez les faits importants et utilisez Contact pour les demandes officielles.",
+    "welcome": "Salut ! Posez des questions sur le parcours, les compétences ou l'expérience de Lucas — les réponses s'appuient sur la bio du site.",
+    "welcomeNamed": "Salut {name} ! Posez des questions sur le parcours, les compétences ou l'expérience de Lucas — les réponses s'appuient sur la bio du site.",
+    "errorGeneric": "Une erreur s'est produite. Réessayez ou utilisez la section Contact.",
+    "errorNetwork": "Impossible de joindre l'assistant. Vérifiez que le serveur de chat tourne et réessayez.",
+    "linkedin": {
+      "connect": "Se connecter avec LinkedIn",
+      "connecting": "Connexion…",
+      "connected": "Connecté en tant que {name}",
+      "disconnect": "Déconnecter",
+      "popupBlocked": "La fenêtre contextuelle a été bloquée. Autorisez-la et réessayez.",
+      "error": "Impossible de se connecter à LinkedIn. Réessayez.",
+      "consent": "Nous lisons uniquement votre nom, e-mail et photo de profil pour que l'assistant puisse s'adresser à vous personnellement.",
+      "profileIntro": "Merci de vous être connecté, {name} ! Voici ce que LinkedIn m'a partagé :",
+      "profileIntroAnonymous": "Merci de vous être connecté ! Voici ce que LinkedIn m'a partagé :",
+      "profileFieldName": "Nom complet",
+      "profileFieldGivenName": "Prénom",
+      "profileFieldFamilyName": "Nom de famille",
+      "profileFieldEmail": "E-mail",
+      "profileFieldLocale": "Langue",
+      "profileFieldId": "Identifiant LinkedIn",
+      "profileFieldConnectedAt": "Connecté à",
+      "profileVerified": "vérifié",
+      "profileUnverified": "non vérifié",
+      "profilePrivacy": "Je m'en sers uniquement pour vous adresser la parole — rien n'est envoyé ailleurs."
+    }
   }
 }

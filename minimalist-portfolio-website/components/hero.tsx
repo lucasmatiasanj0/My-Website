@@ -41,13 +41,13 @@ export function Hero({ locale }: { locale: Locale }) {
         <div className="mt-8 flex items-center justify-center gap-3 animate-fade-in-up [animation-delay:300ms] opacity-0">
           <a
             href="#projects"
-            className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-all hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-all hover:scale-[1.02] hover:bg-zinc-100 hover:text-zinc-950 active:scale-[0.98] dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
           >
             {t("hero.viewProjects")}
           </a>
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:bg-muted hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:scale-[1.02] hover:bg-zinc-200/90 hover:text-zinc-950 active:scale-[0.98] dark:hover:bg-zinc-200/90 dark:hover:text-zinc-950"
           >
             {t("hero.contactMe")}
           </a>

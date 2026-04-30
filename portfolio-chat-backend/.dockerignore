@@ -1,0 +1,44 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+.eggs
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Virtual envs
+.venv
+venv
+env
+
+# Local secrets / DB
+.env
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+
+# Editors / OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Docs / runbooks (not needed in image)
+DEPLOY.md
+README.md
+
+# Build artifacts
+staticfiles
+dist
+build

@@ -108,7 +108,7 @@ export function Contact({ locale }: { locale: Locale }) {
             <button
               type="submit"
               disabled={formStatus === "sending"}
-              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-all hover:opacity-90 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-all hover:scale-[1.02] hover:bg-zinc-100 hover:text-zinc-950 active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-foreground disabled:hover:text-background dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:disabled:hover:bg-foreground dark:disabled:hover:text-background"
             >
               {formStatus === "sending" ? (
                 t("contact.form.sending")

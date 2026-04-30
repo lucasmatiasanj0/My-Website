@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import { useTheme } from "next-themes";
 import { Menu, X, Sun, Moon, Globe } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { Locale, locales, localeNames } from "@/i18n/config";
 import { getTranslations } from "@/i18n";
+
+/** Section `id`s for nav + scroll spy (keep aligned with `navLinks` hrefs). */
+const NAV_SECTION_IDS = ["about", "skills", "experience", "contact"] as const;
 
 export function Header({ locale }: { locale: Locale }) {
   const { t } = getTranslations(locale);
@@ -48,26 +51,58 @@ export function Header({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Track active section
+  const scrollToSection = (href: string) => {
+    const id = href.replace(/^#/, "");
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveSection(href);
+    window.history.replaceState(null, "", `${pathname}${href}`);
+  };
+
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    scrollToSection(href);
+    setIsMobileMenuOpen(false);
+  };
+
+  // Track active section (while scrolling); click handler sets active immediately
   useEffect(() => {
-    const sections = navLinks.map((link) =>
-      document.querySelector(link.href)
+    const sections = NAV_SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el != null
     );
+
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`);
-          }
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const top = visible[0];
+        if (top?.target.id) {
+          setActiveSection(`#${top.target.id}`);
         }
       },
-      { threshold: 0.3, rootMargin: "-80px 0px -40% 0px" }
+      { threshold: [0.08, 0.15, 0.25, 0.4], rootMargin: "-80px 0px -45% 0px" }
     );
     for (const section of sections) {
-      if (section) observer.observe(section);
+      observer.observe(section);
     }
     return () => observer.disconnect();
   }, []);
+
+  // Deep link / refresh with hash (e.g. /en#experience)
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) return;
+    const id = hash.replace(/^#/, "");
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveSection(hash.startsWith("#") ? hash : `#${hash}`);
+      }
+    });
+  }, [pathname]);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -87,7 +122,7 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-4 pointer-events-none">
       <nav
-        className={`pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-2 transition-all duration-500 ${
+        className={`pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-2 transition-all duration-200 ${
           isScrolled
             ? "border-border bg-background/70 shadow-lg shadow-background/5 backdrop-blur-xl"
             : "border-transparent bg-transparent"
@@ -96,7 +131,7 @@ export function Header({ locale }: { locale: Locale }) {
         {/* Logo */}
         <a
           href="#"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold transition-transform hover:scale-105"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold transition-all hover:scale-105 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
         >
           LA
         </a>
@@ -107,7 +142,8 @@ export function Header({ locale }: { locale: Locale }) {
             <a
               key={link.href}
               href={link.href}
-              className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-300 ${
+              onClick={(e) => handleNavClick(e, link.href)}
+              className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 ${
                 activeSection === link.href
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -184,7 +220,7 @@ export function Header({ locale }: { locale: Locale }) {
 
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 top-0 z-[-1] bg-background/95 backdrop-blur-xl transition-all duration-500 md:hidden ${
+        className={`fixed inset-0 top-0 z-[-1] bg-background/95 backdrop-blur-xl transition-all duration-200 md:hidden ${
           isMobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
@@ -195,8 +231,8 @@ export function Header({ locale }: { locale: Locale }) {
             <a
               key={link.href}
               href={link.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="text-2xl font-medium text-foreground transition-all duration-300 hover:text-muted-foreground"
+              onClick={(e) => handleNavClick(e, link.href)}
+              className="text-2xl font-medium text-foreground transition-all duration-150 hover:text-muted-foreground"
               style={{
                 transitionDelay: isMobileMenuOpen ? `${idx * 50}ms` : "0ms",
                 opacity: isMobileMenuOpen ? 1 : 0,

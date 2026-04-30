@@ -7,13 +7,10 @@ type CursorState = "default" | "hover" | "fast" | "slow";
 
 export function CustomCursor() {
   const { resolvedTheme } = useTheme();
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isVisible, setIsVisible] = useState(false);
-  const [state, setState] = useState<CursorState>("default");
-  const [speed, setSpeed] = useState(0);
   const [isEnabled, setIsEnabled] = useState(false);
-  
+
   const cursorRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
   const centerBallRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef({ x: 0, y: 0 });
   const displayPositionRef = useRef({ x: 0, y: 0 });
@@ -24,119 +21,195 @@ export function CustomCursor() {
   const isHoveringRef = useRef(false);
   const animationFrameRef = useRef<number | null>(null);
   const stateRef = useRef<CursorState>("default");
-  const currentSpeedRef = useRef(0);
+  const speedRef = useRef(0);
+  const isVisibleRef = useRef(false);
+  const isDarkRef = useRef(true);
 
   useEffect(() => {
-    // Only enable on devices that support hover (not touch devices)
+    isDarkRef.current =
+      resolvedTheme === "dark" ||
+      (!resolvedTheme &&
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }, [resolvedTheme]);
+
+  useEffect(() => {
     const hasHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (!hasHover) {
       return;
     }
-    
+
     setIsEnabled(true);
-    
-    // Hide default cursor
     document.body.style.cursor = "none";
-    
-    // Track mouse position
+
+    const isNativeCursorZone = (el: EventTarget | null): boolean =>
+      el instanceof Element && Boolean(el.closest("[data-native-cursor]"));
+
+    /** Hit-test without relying only on elementFromPoint (stacking / transforms). */
+    const isPointerOverNativeZone = (clientX: number, clientY: number): boolean => {
+      const nodes = document.querySelectorAll("[data-native-cursor]");
+      for (const node of nodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if (getComputedStyle(node).pointerEvents === "none") continue;
+        const r = node.getBoundingClientRect();
+        if (
+          clientX >= r.left &&
+          clientX <= r.right &&
+          clientY >= r.top &&
+          clientY <= r.bottom
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const isInteractiveTarget = (el: EventTarget | null): boolean => {
+      if (!(el instanceof Element)) return false;
+      if (isNativeCursorZone(el)) return false;
+      return Boolean(
+        el.closest("a, button, input, textarea, select, [role='button'], [data-cursor='pointer']")
+      );
+    };
+
+    const applyFrameStyles = () => {
+      const cursor = cursorRef.current;
+      const ring = ringRef.current;
+      const ball = centerBallRef.current;
+      if (!cursor || !ring || !ball) return;
+
+      const state = stateRef.current;
+      const speed = speedRef.current;
+      const isDark = isDarkRef.current;
+
+      const baseSize = 20;
+      let size = baseSize;
+      let opacity = 0.8;
+      let scale = 1;
+      let ringSize = baseSize * 1.5;
+
+      switch (state) {
+        case "fast":
+          size = baseSize * 0.5;
+          opacity = 1;
+          scale = 1.3;
+          ringSize = baseSize * 2.5;
+          break;
+        case "slow":
+          size = baseSize * 1.4;
+          opacity = 0.7;
+          scale = 0.8;
+          ringSize = baseSize * 1.1;
+          break;
+        case "hover":
+          size = baseSize * 1.6;
+          opacity = 1;
+          scale = 1.4;
+          ringSize = baseSize * 2.8;
+          break;
+        default:
+          if (speed > 3) {
+            size = baseSize * (0.5 + Math.min(speed / 15, 0.5));
+            ringSize = baseSize * (1.5 + Math.min(speed / 8, 1));
+          } else if (speed < 0.5) {
+            size = baseSize * 1.3;
+            ringSize = baseSize * 1.2;
+          }
+      }
+
+      cursor.style.opacity = isVisibleRef.current ? String(opacity) : "0";
+
+      ring.style.width = `${ringSize}px`;
+      ring.style.height = `${ringSize}px`;
+      ring.style.borderColor = isDark ? "rgba(255, 255, 255, 0.5)" : "rgba(0, 0, 0, 0.5)";
+      ring.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+      const hover = state === "hover";
+      ball.style.width = `${size}px`;
+      ball.style.height = `${size}px`;
+      ball.style.backgroundColor = hover
+        ? "rgb(255, 255, 255)"
+        : isDark
+          ? "rgba(255, 255, 255, 1)"
+          : "rgba(0, 0, 0, 1)";
+      ball.style.boxShadow = hover
+        ? isDark
+          ? "0 0 0 1px rgba(255,255,255,0.5), 0 0 14px rgba(255,255,255,0.35)"
+          : "0 0 0 1px rgba(0,0,0,0.12), 0 0 12px rgba(255,255,255,0.85)"
+        : "none";
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
+      const topEl = document.elementFromPoint(e.clientX, e.clientY);
+      const overNative =
+        isPointerOverNativeZone(e.clientX, e.clientY) || isNativeCursorZone(topEl);
+      isVisibleRef.current = !overNative;
+
       const now = Date.now();
       const timeDelta = now - lastTimeRef.current;
-      
-      // Initialize position on first move
+
       if (lastPositionRef.current.x === -1) {
         lastPositionRef.current = { x: e.clientX, y: e.clientY };
         positionRef.current = { x: e.clientX, y: e.clientY };
         displayPositionRef.current = { x: e.clientX, y: e.clientY };
         ballPositionRef.current = { x: e.clientX, y: e.clientY };
         lastTimeRef.current = now;
-        setIsVisible(true);
+        isVisibleRef.current = true;
+        lastMoveTimeRef.current = now;
         return;
       }
-      
-      // Calculate speed (pixels per second)
+
       const dx = e.clientX - lastPositionRef.current.x;
       const dy = e.clientY - lastPositionRef.current.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
       const currentSpeed = timeDelta > 0 ? (distance / timeDelta) * 1000 : 0;
-      
-      setSpeed(currentSpeed);
-      currentSpeedRef.current = currentSpeed;
+
+      speedRef.current = currentSpeed;
       positionRef.current = { x: e.clientX, y: e.clientY };
-      setPosition({ x: e.clientX, y: e.clientY });
-      setIsVisible(true);
-      lastMoveTimeRef.current = now; // Update last movement time
-      
+      lastMoveTimeRef.current = now;
       lastPositionRef.current = { x: e.clientX, y: e.clientY };
       lastTimeRef.current = now;
-      
-      // Update cursor state based on speed (only if not in hover state)
+
       if (!isHoveringRef.current) {
         let newState: CursorState = "default";
         if (currentSpeed > 8) {
           newState = "fast";
         } else if (currentSpeed < 0.5) {
           newState = "slow";
-        } else {
-          newState = "default";
         }
-        
         if (newState !== stateRef.current) {
           stateRef.current = newState;
-          setState(newState);
         }
       }
     };
 
-    // Track mouse leave
     const handleMouseLeave = () => {
-      setIsVisible(false);
+      isVisibleRef.current = false;
     };
 
-    // Track mouse enter
     const handleMouseEnter = () => {
-      setIsVisible(true);
+      isVisibleRef.current = true;
     };
 
-    // Track hover on interactive elements
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const isInteractive = 
-        target.tagName === "A" ||
-        target.tagName === "BUTTON" ||
-        target.closest("a") !== null ||
-        target.closest("button") !== null ||
-        target.getAttribute("role") === "button" ||
-        target.style.cursor === "pointer" ||
-        window.getComputedStyle(target).cursor === "pointer";
-      
-      if (isInteractive) {
+      if (isInteractiveTarget(e.target)) {
         isHoveringRef.current = true;
         stateRef.current = "hover";
-        setState("hover");
       }
     };
 
     const handleMouseOut = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const relatedTarget = e.relatedTarget as HTMLElement;
-      
-      // Only reset if we're not moving to another interactive element
-      if (!relatedTarget || 
-          (relatedTarget.tagName !== "A" && 
-           relatedTarget.tagName !== "BUTTON" &&
-           !relatedTarget.closest("a") &&
-           !relatedTarget.closest("button"))) {
+      const related = e.relatedTarget;
+      if (!isInteractiveTarget(related)) {
         isHoveringRef.current = false;
         stateRef.current = "default";
-        setState("default");
       }
     };
 
-    // Smooth animation loop with interpolation
     const animate = () => {
-      if (cursorRef.current && centerBallRef.current) {
-        // Calculate current scale based on state
+      const cursor = cursorRef.current;
+      const ball = centerBallRef.current;
+      if (cursor && ball) {
         const currentState = stateRef.current;
         let currentScale = 1;
         switch (currentState) {
@@ -152,110 +225,63 @@ export function CustomCursor() {
           default:
             currentScale = 1;
         }
-        
-        // Smooth interpolation for cursor position (ring follows mouse slowly)
-        const ringLerp = 0.25; // Slow interpolation for smooth ring movement
-        displayPositionRef.current.x += (positionRef.current.x - displayPositionRef.current.x) * ringLerp;
-        displayPositionRef.current.y += (positionRef.current.y - displayPositionRef.current.y) * ringLerp;
-        
-        // Position container centered on mouse (ring is around mouse, mouse is at center)
-        cursorRef.current.style.transform = `translate(${displayPositionRef.current.x}px, ${displayPositionRef.current.y}px) translate(-50%, -50%)`;
-        
-        // Center ball follows mouse quickly, but returns to center when mouse stops
+
+        const ringLerp = 0.42;
+        displayPositionRef.current.x +=
+          (positionRef.current.x - displayPositionRef.current.x) * ringLerp;
+        displayPositionRef.current.y +=
+          (positionRef.current.y - displayPositionRef.current.y) * ringLerp;
+
+        cursor.style.transform = `translate(${displayPositionRef.current.x}px, ${displayPositionRef.current.y}px) translate(-50%, -50%)`;
+
         const now = Date.now();
-        const timeSinceLastMove = now - lastMoveTimeRef.current;
-        const mouseStopped = timeSinceLastMove > 100; // Consider mouse stopped after 100ms of no movement
-        
-        const ballLerp = 0.5; // Fast interpolation for responsive ball
-        
+        const mouseStopped = now - lastMoveTimeRef.current > 80;
+        const ballLerp = mouseStopped ? 0.35 : 0.62;
+
         if (!mouseStopped) {
-          // Mouse is moving - ball follows mouse quickly
-          ballPositionRef.current.x += (positionRef.current.x - ballPositionRef.current.x) * ballLerp;
-          ballPositionRef.current.y += (positionRef.current.y - ballPositionRef.current.y) * ballLerp;
+          ballPositionRef.current.x +=
+            (positionRef.current.x - ballPositionRef.current.x) * ballLerp;
+          ballPositionRef.current.y +=
+            (positionRef.current.y - ballPositionRef.current.y) * ballLerp;
         } else {
-          // Mouse stopped - ball returns to center of ring
-          const returnLerp = 0.2; // Smooth return to center
-          ballPositionRef.current.x += (displayPositionRef.current.x - ballPositionRef.current.x) * returnLerp;
-          ballPositionRef.current.y += (displayPositionRef.current.y - ballPositionRef.current.y) * returnLerp;
+          ballPositionRef.current.x +=
+            (displayPositionRef.current.x - ballPositionRef.current.x) * ballLerp;
+          ballPositionRef.current.y +=
+            (displayPositionRef.current.y - ballPositionRef.current.y) * ballLerp;
         }
-        
-        // Calculate offset from ring center (container center) to ball position
+
         const offsetX = ballPositionRef.current.x - displayPositionRef.current.x;
         const offsetY = ballPositionRef.current.y - displayPositionRef.current.y;
-        
-        // Position the center ball relative to the container center
-        centerBallRef.current.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${currentScale})`;
+
+        ball.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${currentScale})`;
+
+        applyFrameStyles();
       }
       animationFrameRef.current = requestAnimationFrame(animate);
     };
 
     animationFrameRef.current = requestAnimationFrame(animate);
 
-    // Add event listeners
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mouseleave", handleMouseLeave);
     window.addEventListener("mouseenter", handleMouseEnter);
-    document.addEventListener("mouseover", handleMouseOver);
-    document.addEventListener("mouseout", handleMouseOut);
+    document.addEventListener("mouseover", handleMouseOver, true);
+    document.addEventListener("mouseout", handleMouseOut, true);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("mouseenter", handleMouseEnter);
-      document.removeEventListener("mouseover", handleMouseOver);
-      document.removeEventListener("mouseout", handleMouseOut);
-      
+      document.removeEventListener("mouseover", handleMouseOver, true);
+      document.removeEventListener("mouseout", handleMouseOut, true);
+
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
-      
+
       document.body.style.cursor = "";
     };
   }, [resolvedTheme]);
-
-  // Calculate cursor size and style based on state and speed
-  const getCursorStyle = () => {
-    const baseSize = 20;
-    let size = baseSize;
-    let opacity = 0.8;
-    let scale = 1;
-    let ringSize = baseSize * 1.5;
-    
-    switch (state) {
-      case "fast":
-        size = baseSize * 0.5;
-        opacity = 1;
-        scale = 1.3;
-        ringSize = baseSize * 2.5;
-        break;
-      case "slow":
-        size = baseSize * 1.4;
-        opacity = 0.7;
-        scale = 0.8;
-        ringSize = baseSize * 1.1;
-        break;
-      case "hover":
-        size = baseSize * 1.6;
-        opacity = 1;
-        scale = 1.4;
-        ringSize = baseSize * 2.8;
-        break;
-      default:
-        // Speed-based dynamic sizing
-        if (speed > 3) {
-          size = baseSize * (0.5 + Math.min(speed / 15, 0.5));
-          ringSize = baseSize * (1.5 + Math.min(speed / 8, 1));
-        } else if (speed < 0.5) {
-          size = baseSize * 1.3;
-          ringSize = baseSize * 1.2;
-        }
-    }
-    
-    return { size, opacity, scale, ringSize };
-  };
-
-  const { size, opacity, scale, ringSize } = getCursorStyle();
-  const isDark = resolvedTheme === "dark" || (!resolvedTheme && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   if (!isEnabled) {
     return null;
@@ -264,49 +290,25 @@ export function CustomCursor() {
   return (
     <div
       ref={cursorRef}
-      className="fixed top-0 left-0 pointer-events-none z-[9999]"
+      className="fixed top-0 left-0 pointer-events-none z-[10200]"
       style={{
-        opacity: isVisible ? opacity : 0,
-        transition: "opacity 0.2s ease-out",
-        willChange: "transform",
+        willChange: "transform, opacity",
       }}
     >
       <div
-        className="absolute top-1/2 left-1/2 rounded-full border-2 transition-all duration-200 ease-out"
+        ref={ringRef}
+        className="absolute top-1/2 left-1/2 rounded-full border-2"
         style={{
-          width: `${ringSize}px`,
-          height: `${ringSize}px`,
-          borderColor: isDark ? "rgba(255, 255, 255, 0.5)" : "rgba(0, 0, 0, 0.5)",
-          transform: `translate(-50%, -50%) scale(${scale})`,
           willChange: "transform, width, height",
         }}
       />
       <div
         ref={centerBallRef}
-        className="absolute top-1/2 left-1/2 rounded-full transition-all duration-200 ease-out overflow-hidden"
+        className="absolute top-1/2 left-1/2 rounded-full overflow-hidden"
         style={{
-          width: `${size}px`,
-          height: `${size}px`,
-          backgroundColor: state === "hover" 
-            ? "rgba(128, 128, 128, 0.5)"
-            : (isDark ? "rgba(255, 255, 255, 1)" : "rgba(0, 0, 0, 1)"),
-          backdropFilter: state === "hover" ? "invert(1) contrast(1.5)" : "none",
-          WebkitBackdropFilter: state === "hover" ? "invert(1) contrast(1.5)" : "none",
-          mixBlendMode: state === "hover" ? "normal" : "normal",
-          willChange: "transform, width, height, backdrop-filter",
+          willChange: "transform, width, height",
         }}
       />
-      {state === "hover" && (
-        <div
-          className="absolute top-1/2 left-1/2 rounded-full animate-ping"
-          style={{
-            width: `${ringSize}px`,
-            height: `${ringSize}px`,
-            border: `2px solid ${isDark ? "rgba(255, 255, 255, 0.3)" : "rgba(0, 0, 0, 0.3)"}`,
-            transform: `translate(-50%, -50%)`,
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -87,7 +87,7 @@ function ProjectCard({
         >
           <a
             href={project.liveUrl}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition-transform hover:scale-110"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition-all hover:scale-110 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
             aria-label={t("projects.viewLive", { title: project.title })}
           >
             <ArrowUpRight size={16} />

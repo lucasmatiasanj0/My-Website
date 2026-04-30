@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
 import type p5 from "p5";
 
@@ -22,21 +20,12 @@ interface Particle {
 }
 
 export function LinkedInParticles() {
-  const { theme, resolvedTheme } = useTheme();
-  const [currentTheme, setCurrentTheme] = useState<string>("dark");
-
-  useEffect(() => {
-    // Use resolvedTheme to get the actual theme (handles system preference)
-    const actualTheme = resolvedTheme || theme || "dark";
-    setCurrentTheme(actualTheme);
-  }, [theme, resolvedTheme]);
-
   const sketch = (p: p5) => {
     let particles: Particle[] = [];
     let img: p5.Image | null = null;
     let isDarkMode = true;
-    let cursorPulse = 0;
     let canvasEl: HTMLCanvasElement | null = null;
+    let lastTextProbeMs = 0;
     let hoveredTextEl: HTMLElement | null = null;
     let hoveredTextOriginalColor: string | null = null;
 
@@ -65,12 +54,12 @@ export function LinkedInParticles() {
         if (el instanceof HTMLCanvasElement) continue;
         if (el.id === "p5-container") continue;
         const text = el.textContent?.trim();
-        if (!text) continue;
-        const style = window.getComputedStyle(el);
+        if (!text || !(el instanceof HTMLElement)) continue;
+        const style = getComputedStyle(el);
         if (style.visibility === "hidden" || style.display === "none" || style.opacity === "0") {
           continue;
         }
-        return el as HTMLElement;
+        return el;
       }
       return null;
     };
@@ -83,7 +72,7 @@ export function LinkedInParticles() {
       }
 
       if (nextEl && nextEl !== hoveredTextEl) {
-        const computed = window.getComputedStyle(nextEl).color;
+        const computed = getComputedStyle(nextEl).color;
         const matches = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
         if (matches) {
           const r = 255 - Number(matches[1]);
@@ -128,8 +117,8 @@ export function LinkedInParticles() {
         displayWidth = height * imgAspect;
       }
 
-      // Create particle grid
-      const step = 5; // Sample every 5 pixels
+      // Create particle grid (larger step = fewer draw calls per frame)
+      const step = 6;
       particles = [];
 
       for (let i = 0; i < img.width; i += step) {
@@ -210,16 +199,19 @@ export function LinkedInParticles() {
       const mouseX = p.mouseX;
       const mouseY = p.mouseY;
       const hasMouse = mouseX >= 0 && mouseY >= 0 && mouseX <= p.width && mouseY <= p.height;
-      let isHoveringText = false;
 
       if (hasMouse && canvasEl) {
-        const rect = canvasEl.getBoundingClientRect();
-        const pageX = rect.left + mouseX;
-        const pageY = rect.top + mouseY;
-        const textEl = getTextElementUnderPoint(pageX, pageY);
-        isHoveringText = Boolean(textEl);
-        applyHoverTextColor(textEl);
+        const nowMs = performance.now();
+        if (nowMs - lastTextProbeMs >= 48) {
+          lastTextProbeMs = nowMs;
+          const rect = canvasEl.getBoundingClientRect();
+          const pageX = rect.left + mouseX;
+          const pageY = rect.top + mouseY;
+          const textEl = getTextElementUnderPoint(pageX, pageY);
+          applyHoverTextColor(textEl);
+        }
       } else {
+        lastTextProbeMs = 0;
         applyHoverTextColor(null);
       }
 
@@ -250,41 +242,6 @@ export function LinkedInParticles() {
         p.noStroke();
         p.ellipse(particle.x, particle.y, particle.size, particle.size);
       });
-
-      // Draw animated cursor indicator
-      if (hasMouse) {
-        cursorPulse += 0.1;
-        const pulseSize = 8 + p.sin(cursorPulse) * 3; // Pulsing size between 5 and 11
-        
-        // Center coordinates for both circles - use exact same point
-        const centerX = mouseX;
-        const centerY = mouseY;
-        
-        p.push(); // Save drawing state
-        p.ellipseMode(p.CENTER); // Ensure CENTER mode
-        
-        // Outer ring (pulsing) - centered at mouse position
-        p.noFill();
-        p.stroke(isDarkMode ? 255 : 0, 150); // Semi-transparent white/black based on theme
-        p.strokeWeight(1.5);
-        p.ellipse(centerX, centerY, pulseSize * 2, pulseSize * 2);
-
-        // Inner fill when hovering text
-        if (isHoveringText) {
-          const inverted = isDarkMode ? 0 : 255;
-          p.noStroke();
-          p.fill(inverted, 120);
-          p.ellipse(centerX, centerY, pulseSize * 1.6, pulseSize * 1.6);
-        }
-        
-        // Inner dot (small ball) - centered at the exact same position as the outer ring
-        p.noStroke();
-        const dotColor = isHoveringText ? (isDarkMode ? 0 : 255) : (isDarkMode ? 255 : 0);
-        p.fill(dotColor, 200); // More opaque inner dot
-        p.ellipse(centerX, centerY, 3, 3);
-        
-        p.pop(); // Restore drawing state
-      }
     };
 
     p.windowResized = () => {

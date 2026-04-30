@@ -8,14 +8,14 @@
     "skills": "Habilidades",
     "projects": "Projetos",
     "experience": "Experiência",
-    "contact": "Contato"
+    "contact": "Contacto"
   },
   "hero": {
     "greeting": "Olá, eu sou Lucas Matias Neto Anjo.",
     "tagline": "Desenvolvedor de software full-stack.",
     "description": "Focado em aplicações web escaláveis, sistemas empresariais e soluções blockchain.",
     "viewProjects": "Ver Projetos",
-    "contactMe": "Entre em Contato",
+    "contactMe": "Entre em Contacto",
     "scroll": "Ver mais"
   },
   "about": {
@@ -159,7 +159,7 @@
     ]
   },
   "contact": {
-    "title": "Entre em Contato",
+    "title": "Entre em Contacto",
     "heading": "Vamos trabalhar juntos.",
     "description": "Tem um projeto em mente ou quer colaborar em soluções web, IA ou blockchain? Vamos conversar.",
     "form": {
@@ -187,5 +187,40 @@
     "closeMenu": "Fechar menu",
     "switchToLight": "Alternar para modo claro",
     "switchToDark": "Alternar para modo escuro"
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "Assistente do portfólio",
+    "openChat": "Abrir chat",
+    "closeChat": "Fechar chat",
+    "placeholder": "Faça uma pergunta…",
+    "send": "Enviar mensagem",
+    "thinking": "A pensar…",
+    "disclaimer": "As respostas são geradas por IA com base num ficheiro de biografia. Confirme factos importantes e use Contacto para pedidos formais.",
+    "welcome": "Olá! Pergunte sobre a experiência, competências ou percurso do Lucas — as respostas usam a biografia do site.",
+    "welcomeNamed": "Olá {name}! Pergunte sobre a experiência, competências ou percurso do Lucas — as respostas usam a biografia do site.",
+    "errorGeneric": "Algo correu mal. Tente novamente ou use a secção Contacto.",
+    "errorNetwork": "Não foi possível contactar o assistente. Verifique se o servidor de chat está a correr e tente de novo.",
+    "linkedin": {
+      "connect": "Ligar com o LinkedIn",
+      "connecting": "A ligar…",
+      "connected": "Ligado como {name}",
+      "disconnect": "Desligar",
+      "popupBlocked": "A janela popup foi bloqueada. Permita-a e tente novamente.",
+      "error": "Não foi possível ligar ao LinkedIn. Tente novamente.",
+      "consent": "Lemos apenas o seu nome, e-mail e foto de perfil para que o assistente o possa tratar pelo nome.",
+      "profileIntro": "Obrigado por se ligar, {name}! Foi isto que o LinkedIn me partilhou:",
+      "profileIntroAnonymous": "Obrigado por se ligar! Foi isto que o LinkedIn me partilhou:",
+      "profileFieldName": "Nome completo",
+      "profileFieldGivenName": "Primeiro nome",
+      "profileFieldFamilyName": "Apelido",
+      "profileFieldEmail": "E-mail",
+      "profileFieldLocale": "Idioma",
+      "profileFieldId": "ID do LinkedIn",
+      "profileFieldConnectedAt": "Ligado às",
+      "profileVerified": "verificado",
+      "profileUnverified": "não verificado",
+      "profilePrivacy": "Uso isto só para o tratar pelo nome — nada é enviado para outro lado."
+    }
   }
 }

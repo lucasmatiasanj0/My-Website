@@ -19,8 +19,11 @@ export function Experience({ locale }: { locale: Locale }) {
   const { t } = getTranslations(locale);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { threshold: 0.05 });
-  
-  const experiences = (translations[locale].experience.items || []) as Array<{
+
+  // Fall back to English if `locale` isn't one of the bundled translations
+  // (can happen during dev hot-reload or with unexpected URL params).
+  const localeData = translations[locale] ?? translations.en;
+  const experiences = (localeData.experience?.items ?? []) as Array<{
     period: string;
     role: string;
     company: string;

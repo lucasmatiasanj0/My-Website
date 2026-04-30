@@ -6,6 +6,7 @@ import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
+import { ChatWidget } from "@/components/chat-widget";
 import { Locale } from "@/i18n/config";
 
 export default async function Page({
@@ -29,6 +30,7 @@ export default async function Page({
         <Contact locale={locale} />
       </main>
       <Footer locale={locale} />
+      <ChatWidget locale={locale} />
     </div>
   );
 }

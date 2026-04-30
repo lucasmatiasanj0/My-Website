@@ -93,6 +93,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Fixed header clears in-view target when using hash / scrollIntoView */
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
 /* Subtle dot grid background */
 .dot-pattern {
   background-image: radial-gradient(hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px);
@@ -136,5 +141,23 @@ html {
 @media (hover: hover) and (pointer: fine) {
   * {
     cursor: none !important;
+  }
+  /*
+   * Descendants must be included: bare `*` still matches children inside the chat
+   * (only the root node has the attribute).
+   */
+  [data-native-cursor],
+  [data-native-cursor] * {
+    cursor: auto !important;
+  }
+  [data-native-cursor] textarea,
+  [data-native-cursor] input,
+  [data-native-cursor] [contenteditable="true"] {
+    cursor: text !important;
+  }
+  [data-native-cursor] button,
+  [data-native-cursor] [role="button"],
+  [data-native-cursor] a {
+    cursor: pointer !important;
   }
 }
