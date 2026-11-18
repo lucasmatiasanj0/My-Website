@@ -61,7 +61,14 @@ export function HeroStory({ locale }: { locale: Locale }) {
     offset: ["start start", "end end"],
   });
 
-  const greeting = t("hero.greeting");
+  // Greet by the visitor's local time. The server (and first paint) uses the neutral
+  // greeting so hydration matches; the time-based one swaps in right after mount.
+  const [period, setPeriod] = useState<"Morning" | "Afternoon" | "Evening" | null>(null);
+  useEffect(() => {
+    const h = new Date().getHours();
+    setPeriod(h >= 5 && h < 12 ? "Morning" : h >= 12 && h < 18 ? "Afternoon" : "Evening");
+  }, []);
+  const greeting = t(period ? `hero.greeting${period}` : "hero.greeting");
   const words = useMemo(() => greeting.split(" "), [greeting]);
   const leadIdx = Math.max(0, words.findIndex((w) => w.startsWith("Lucas")));
   const leadText = words[leadIdx].replace(/[^\p{L}]/gu, "");

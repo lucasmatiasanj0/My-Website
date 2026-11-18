@@ -34,6 +34,8 @@ interface ParticleStageProps {
 }
 
 // A little extra contrast so features separate cleanly at small dot sizes.
+// Dark theme: tone the portrait down so it isn't glaring against the page.
+const DARK_PHOTO_GAIN = 0.62;
 const boost = (v: number) => Math.min(255, Math.max(0, (v - 128) * 1.3 + 128));
 
 function parseRgb(color: string): [number, number, number] {
@@ -201,12 +203,11 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
         }
         const px0 = wide ? width * 0.26 - pw / 2 : (width - pw) / 2;
         const py0 = wide ? (height - ph) / 2 + height * 0.02 : height * 0.13;
-        // Light theme only: dark dots on a pale page need to be denser and more
-        // contrasty to read as a face (aim for ~14k dots). Dark theme is unchanged.
+        // Same dot density in both themes (~14k dots); the contrast boost below is light-only.
         const light = document.documentElement.classList.contains("light");
         const step = Math.max(
           3,
-          Math.round(Math.sqrt((pw * ph) / Math.max(particles.length, light ? 14000 : 1)))
+          Math.round(Math.sqrt((pw * ph) / Math.max(particles.length, 14000)))
         );
         photoDot = Math.max(2, step * 0.36);
         const cw = Math.max(1, Math.round(pw / step));
@@ -227,16 +228,16 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
             cells.push({
               x: px0 + x * step,
               y: py0 + y * step,
-              r: light ? boost(pd[i]) : pd[i],
-              g: light ? boost(pd[i + 1]) : pd[i + 1],
-              b: light ? boost(pd[i + 2]) : pd[i + 2],
+              r: light ? boost(pd[i]) : pd[i] * DARK_PHOTO_GAIN,
+              g: light ? boost(pd[i + 1]) : pd[i + 1] * DARK_PHOTO_GAIN,
+              b: light ? boost(pd[i + 2]) : pd[i + 2] * DARK_PHOTO_GAIN,
             });
           }
         }
         // More portrait dots than title dots: the extras start hidden on top of
         // existing title dots and only separate once the portrait forms.
         const base = particles.length;
-        if (light) {
+        if (cells.length > base) {
           for (let k = base; k < cells.length; k++) {
             particles.push({ ...particles[k % base], ox: 0, oy: 0, delay2: random() * 0.4 });
           }

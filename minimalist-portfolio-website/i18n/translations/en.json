@@ -13,6 +13,9 @@
   },
   "hero": {
     "greeting": "Hi, I'm Lucas Matias Neto Anjo.",
+    "greetingMorning": "Good morning, I'm Lucas Matias Neto Anjo.",
+    "greetingAfternoon": "Good afternoon, I'm Lucas Matias Neto Anjo.",
+    "greetingEvening": "Good evening, I'm Lucas Matias Neto Anjo.",
     "tagline": "Software developer.",
     "description": "Focused on scalable web applications, enterprise systems, blockchain solutions and AI projects.",
     "contactMe": "Contact Me"

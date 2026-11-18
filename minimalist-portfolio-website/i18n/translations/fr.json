@@ -12,7 +12,10 @@
     "prizes": "Prix"
   },
   "hero": {
-    "greeting": "Bonjour, je suis Lucas Matias Neto Anjo.",
+    "greeting": "Salut, je suis Lucas Matias Neto Anjo.",
+    "greetingMorning": "Bonjour, je suis Lucas Matias Neto Anjo.",
+    "greetingAfternoon": "Bonjour, je suis Lucas Matias Neto Anjo.",
+    "greetingEvening": "Bonsoir, je suis Lucas Matias Neto Anjo.",
     "tagline": "Développeur logiciel.",
     "description": "Axé sur des applications web évolutives, des systèmes d'entreprise, des solutions blockchain et des projets d'IA.",
     "contactMe": "Me contacter",
