@@ -81,6 +81,7 @@ export function CustomCursor() {
       const state = stateRef.current;
       const speed = speedRef.current;
       const isDark = isDarkRef.current;
+      cursor.style.mixBlendMode = state === "hover" ? "difference" : "normal";
 
       const baseSize = 20;
       let size = baseSize;
@@ -132,11 +133,7 @@ export function CustomCursor() {
         : isDark
           ? "rgba(255, 255, 255, 1)"
           : "rgba(0, 0, 0, 1)";
-      ball.style.boxShadow = hover
-        ? isDark
-          ? "0 0 0 1px rgba(255,255,255,0.5), 0 0 14px rgba(255,255,255,0.35)"
-          : "0 0 0 1px rgba(0,0,0,0.12), 0 0 12px rgba(255,255,255,0.85)"
-        : "none";
+      ball.style.boxShadow = "none";
     };
 
     const handleMouseMove = (e: MouseEvent) => {
