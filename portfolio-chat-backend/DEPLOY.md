@@ -107,7 +107,7 @@ gcloud run deploy "$SERVICE" \
   --min-instances 0 \
   --max-instances 3 \
   --timeout 60s \
-  --set-env-vars "DJANGO_DEBUG=0,ALLOWED_HOSTS=*,OPENROUTER_MODEL=nvidia/nemotron-3-super-120b-a12b:free,OPENROUTER_SITE_NAME=Lucas Portfolio Chat" \
+  --set-env-vars "DJANGO_DEBUG=0,ALLOWED_HOSTS=*,OPENROUTER_MODELS=nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,OPENROUTER_SITE_NAME=Lucas Portfolio Chat" \
   --set-secrets "OPENROUTER_API_KEY=OPENROUTER_API_KEY:latest,DJANGO_SECRET_KEY=DJANGO_SECRET_KEY:latest,CHAT_API_SECRET=CHAT_API_SECRET:latest"
 ```
 

@@ -74,13 +74,32 @@ CORS_ALLOW_HEADERS = [
 ]
 
 CHAT_API_SECRET = os.environ.get("CHAT_API_SECRET", "").strip()
+# Without a secret anyone who finds the URL could spend the OpenRouter quota,
+# so production refuses to start without one. Local dev (DEBUG=1) may skip it.
+if not DEBUG and not CHAT_API_SECRET:
+    raise RuntimeError("CHAT_API_SECRET must be set when DJANGO_DEBUG=0.")
+
+# Per-visitor limit: this many chat requests per window (seconds).
+CHAT_RATE_LIMIT = int(os.environ.get("CHAT_RATE_LIMIT", "20"))
+CHAT_RATE_WINDOW = int(os.environ.get("CHAT_RATE_WINDOW", "60"))
 
 # --- OpenRouter (OpenAI-compatible API) -------------------------------------
 # Get a key at https://openrouter.ai/settings/keys
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
-OPENROUTER_MODEL = os.environ.get(
-    "OPENROUTER_MODEL", "nvidia/nemotron-3-super-120b-a12b:free"
+# Models are tried in order until one answers, so a single free model being
+# rate-limited or retired does not take the chat down. Comma-separated.
+_DEFAULT_MODELS = (
+    "nvidia/nemotron-3-ultra-550b-a55b:free,"
+    "google/gemma-4-31b-it:free,"
+    "google/gemma-4-26b-a4b-it:free"
 )
+OPENROUTER_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "OPENROUTER_MODELS", os.environ.get("OPENROUTER_MODEL", _DEFAULT_MODELS)
+    ).split(",")
+    if m.strip()
+]
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENROUTER_SITE_URL = os.environ.get("OPENROUTER_SITE_URL", "").strip()
 OPENROUTER_SITE_NAME = os.environ.get("OPENROUTER_SITE_NAME", "").strip()

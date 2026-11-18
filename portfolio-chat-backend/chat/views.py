@@ -1,8 +1,10 @@
+import hmac
 import json
 import logging
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -100,8 +102,29 @@ Rules:
 def verify_secret(request) -> bool:
     expected = getattr(settings, "CHAT_API_SECRET", "") or ""
     if not expected:
-        return True
-    return request.headers.get("X-Chat-Secret") == expected
+        # No secret configured: only acceptable while developing locally.
+        return bool(settings.DEBUG)
+    provided = request.headers.get("X-Chat-Secret", "")
+    return hmac.compare_digest(provided.encode(), expected.encode())
+
+
+def client_ip(request) -> str:
+    # The Next.js proxy forwards the visitor's address; trusted only because
+    # the shared secret has already been checked.
+    forwarded = request.headers.get("X-Client-IP", "").strip()
+    return forwarded[:64] or request.META.get("REMOTE_ADDR", "unknown")
+
+
+def rate_limited(request) -> bool:
+    key = f"chat-rate:{client_ip(request)}"
+    window = settings.CHAT_RATE_WINDOW
+    if cache.add(key, 1, window):
+        return False
+    try:
+        return cache.incr(key) > settings.CHAT_RATE_LIMIT
+    except ValueError:
+        cache.set(key, 1, window)
+        return False
 
 
 @csrf_exempt
@@ -109,6 +132,9 @@ def verify_secret(request) -> bool:
 def chat_api(request):
     if not verify_secret(request):
         return JsonResponse({"error": "Unauthorized"}, status=401)
+
+    if rate_limited(request):
+        return JsonResponse({"error": "Too many requests. Please wait a moment."}, status=429)
 
     if not settings.OPENROUTER_API_KEY:
         return JsonResponse(
@@ -149,32 +175,35 @@ def chat_api(request):
     system_content = build_system_prompt(locale, viewer)
     messages_payload = [{"role": "system", "content": system_content}, *openai_messages]
 
-    try:
-        client = OpenAI(
-            api_key=settings.OPENROUTER_API_KEY,
-            base_url=settings.OPENROUTER_BASE_URL,
-        )
+    client = OpenAI(
+        api_key=settings.OPENROUTER_API_KEY,
+        base_url=settings.OPENROUTER_BASE_URL,
+    )
+    extra_headers = {}
+    if settings.OPENROUTER_SITE_URL:
+        extra_headers["HTTP-Referer"] = settings.OPENROUTER_SITE_URL
+    if settings.OPENROUTER_SITE_NAME:
+        extra_headers["X-Title"] = settings.OPENROUTER_SITE_NAME
 
-        extra_headers = {}
-        if settings.OPENROUTER_SITE_URL:
-            extra_headers["HTTP-Referer"] = settings.OPENROUTER_SITE_URL
-        if settings.OPENROUTER_SITE_NAME:
-            extra_headers["X-Title"] = settings.OPENROUTER_SITE_NAME
+    last_error = ""
+    for model in settings.OPENROUTER_MODELS:
+        try:
+            completion = client.chat.completions.create(
+                model=model,
+                messages=messages_payload,
+                max_tokens=1024,
+                temperature=0.3,
+                extra_headers=extra_headers or None,
+                timeout=45,
+            )
+            reply = (completion.choices[0].message.content or "").strip()
+            if reply:
+                return JsonResponse({"reply": reply})
+            last_error = "empty response"
+            logger.warning("Model %s returned an empty reply, trying the next one", model)
+        except Exception as e:  # rate limit, retired model, timeout...
+            last_error = str(e)[:300]
+            logger.warning("Model %s failed (%s), trying the next one", model, last_error)
 
-        completion = client.chat.completions.create(
-            model=settings.OPENROUTER_MODEL,
-            messages=messages_payload,
-            max_tokens=1024,
-            temperature=0.3,
-            extra_headers=extra_headers or None,
-        )
-        reply = completion.choices[0].message.content
-        if not reply:
-            return JsonResponse({"error": "Empty model response"}, status=502)
-        return JsonResponse({"reply": reply.strip()})
-    except Exception as e:
-        logger.exception("OpenRouter request failed")
-        return JsonResponse(
-            {"error": "Upstream model error", "detail": str(e)[:500]},
-            status=502,
-        )
+    logger.error("All OpenRouter models failed. Last error: %s", last_error)
+    return JsonResponse({"error": "Upstream model error"}, status=502)
