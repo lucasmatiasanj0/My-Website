@@ -65,11 +65,28 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: -9999, y: -9999 };
 
+    // Same seed on every build: rebuilding (resize, theme switch) lays the dots out
+    // identically, so nothing reshuffles or twinkles.
+    const seededRandom = () => {
+      let seed = 0x9e3779b9;
+      return () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    let builtW = 0;
+    let builtH = 0;
+
     const build = () => {
+      const random = seededRandom();
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
       if (!width || !height) return;
+      builtW = width;
+      builtH = height;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
@@ -142,13 +159,13 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       }
       if (!starts.length) {
         starts = targets.map(() => ({
-          x: Math.random() * width,
-          y: -20 - Math.random() * height * 0.7,
+          x: random() * width,
+          y: -20 - random() * height * 0.7,
         }));
       } else {
         starts = targets.map((_, i) => {
           const st = starts[i % starts.length];
-          return { x: st.x + (Math.random() - 0.5) * 2, y: st.y + (Math.random() - 0.5) * 2 };
+          return { x: st.x + (random() - 0.5) * 2, y: st.y + (random() - 0.5) * 2 };
         });
       }
       starts.sort((a, b) => a.x - b.x);
@@ -158,7 +175,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
         fy: starts[i].y,
         tx: t[0],
         ty: t[1],
-        delay: Math.random() * 0.4,
+        delay: random() * 0.4,
         ox: 0,
         oy: 0,
         px: t[0],
@@ -166,7 +183,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
         pr: 255,
         pg: 255,
         pb: 255,
-        delay2: Math.random() * 0.4,
+        delay2: random() * 0.4,
       }));
 
       // Final shape: the photo, sampled on a grid with about one cell per dot.
@@ -221,7 +238,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
         const base = particles.length;
         if (light) {
           for (let k = base; k < cells.length; k++) {
-            particles.push({ ...particles[k % base], ox: 0, oy: 0, delay2: Math.random() * 0.4 });
+            particles.push({ ...particles[k % base], ox: 0, oy: 0, delay2: random() * 0.4 });
           }
           particles.sort((a, b) => a.tx - b.tx);
         }
@@ -300,7 +317,18 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       build();
     };
     document.fonts.ready.then(build).catch(build);
-    const ro = new ResizeObserver(() => build());
+    // Phones resize the viewport a little whenever the address bar slides in or out
+    // while scrolling. Ignore those; rebuild only for a real width or large height change.
+    let resizeTimer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const r = canvas.getBoundingClientRect();
+        if (!particles.length || Math.abs(r.width - builtW) > 1 || Math.abs(r.height - builtH) > builtH * 0.2) {
+          build();
+        }
+      }, 150);
+    });
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), {
       rootMargin: "200px",
@@ -332,6 +360,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       ro.disconnect();
       io.disconnect();
       window.clearTimeout(fadeTimer);
+      window.clearTimeout(resizeTimer);
       mo.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);

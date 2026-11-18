@@ -134,7 +134,7 @@ export function HeroStory({ locale }: { locale: Locale }) {
 
   return (
     <section ref={wrapperRef} className="relative h-[460svh]">
-      <div ref={stageRef} className="sticky top-0 h-[100dvh] overflow-hidden">
+      <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="green-blur -left-24 top-[8%] h-[360px] w-[360px] sm:h-[480px] sm:w-[480px]" />
           <div className="green-blur -right-20 bottom-[6%] h-[320px] w-[320px] [animation-delay:-8s] sm:h-[440px] sm:w-[440px]" />
