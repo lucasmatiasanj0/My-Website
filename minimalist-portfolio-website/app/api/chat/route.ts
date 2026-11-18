@@ -33,6 +33,11 @@ export async function POST(req: NextRequest) {
   if (secret) {
     headers["X-Chat-Secret"] = secret;
   }
+  // Let the backend rate-limit per visitor instead of per proxy.
+  const visitorIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (visitorIp) {
+    headers["X-Client-IP"] = visitorIp;
+  }
 
   const profile = decodeSession(req.cookies.get(LINKEDIN_COOKIE)?.value);
   const viewer = profile

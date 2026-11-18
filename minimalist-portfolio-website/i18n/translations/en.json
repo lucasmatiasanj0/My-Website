@@ -1,28 +1,25 @@
 {
   "metadata": {
-    "title": "Lucas Matias Neto Anjo | Full-Stack Software Developer",
-    "description": "Full-stack software developer specializing in software engineering and information systems."
+    "title": "Lucas Matias Neto Anjo | Software Developer",
+    "description": "Software developer specializing in software engineering and information systems."
   },
   "nav": {
     "about": "About",
     "skills": "Skills",
     "projects": "Projects",
     "experience": "Experience",
-    "contact": "Contact"
+    "contact": "Contact",
+    "prizes": "Prizes"
   },
   "hero": {
     "greeting": "Hi, I'm Lucas Matias Neto Anjo.",
-    "tagline": "Full-stack software developer.",
-    "description": "Focused on scalable web applications, enterprise systems, and blockchain solutions and AI projects",
-    "viewProjects": "View Projects",
-    "contactMe": "Contact Me",
-    "scroll": "Scroll"
+    "tagline": "Software developer.",
+    "description": "Focused on scalable web applications, enterprise systems, blockchain solutions and AI projects.",
+    "contactMe": "Contact Me"
   },
   "about": {
-    "title": "About",
-    "heading": "Full-stack software developer focused on software engineering, information systems, and reliable digital products.",
-    "description1": "A Master's degree in Software Engineering and Information Systems from the University of Coimbra, after completing a Bachelor's degree in Informatics Engineering.",
-    "description2": "Hands-on experience across the full lifecycle - from system architecture to deployment - plus AI chatbot and blockchain projects and technical event leadership.",
+    "heading": "Software developer focused on software engineering, information systems, and reliable digital products.",
+    "description2": "Hands-on experience across the full development lifecycle, from architecture to deployment, plus AI chatbot and blockchain projects and leadership of technical events.",
     "highlights": {
       "cleanCode": {
         "title": "Software Engineering",
@@ -34,17 +31,45 @@
       },
       "performance": {
         "title": "Full-Stack Delivery",
-        "description": "From prototypes to production deployments and optimization."
+        "description": "From prototypes to production deployments and ongoing optimization."
       }
-    }
+    },
+    "description1": "Currently pursuing a Master's degree in Software Engineering and Information Systems at the University of Coimbra, after completing a Bachelor's degree in Informatics Engineering."
+  },
+  "essence": {
+    "title": "My essence",
+    "subtitle": "What drives me beyond the code: curiosity, craft and community.",
+    "pillars": [
+      {
+        "title": "Curiosity",
+        "description": "From blockchain to AI, I learn by building and keep going until I understand how things work on the inside."
+      },
+      {
+        "title": "Craft",
+        "description": "Clear architecture, clean code and interfaces that feel good to use."
+      },
+      {
+        "title": "Community",
+        "description": "I organize events, lead volunteers and believe we grow further together."
+      }
+    ]
   },
   "skills": {
     "title": "Skills & Technologies",
     "categories": {
+      "languages": "Programming Languages",
+      "backend": "Backend & Data",
       "frontend": "Frontend",
-      "backend": "Backend",
-      "tools": "Tools & DevOps",
-      "other": "Other"
+      "tools": "Cloud & Tools",
+      "ai": "AI / ML",
+      "spoken": "Spoken Languages"
+    },
+    "items": {
+      "portuguese": "Portuguese (Native)",
+      "english": "English (Advanced)",
+      "french": "French (Advanced)",
+      "teamManagement": "Team Management",
+      "enterpriseArchitecture": "Enterprise Architecture"
     }
   },
   "projects": {
@@ -58,112 +83,90 @@
     "viewResume": "View Full Resume",
     "items": [
       {
-        "period": "Jul 2024 - Present",
-        "role": "Full-Stack Software Developer",
+        "period": "Jul 2024 - Apr 2026",
+        "role": "Software Developer",
         "company": "Sumcap",
         "url": "https://sumcap.xyz",
-        "description": "Design and implement complete software solutions from system architecture to production deployment, ensuring scalability and integration with existing infrastructure. Contribute across the full development lifecycle including coding, testing, deployment, maintenance, and optimization.",
+        "description": "Rebuilt transaction processing to stay consistent under concurrent load, added a Redis caching layer that cut database calls, and built TypeScript services on Bun (an Elysia REST API and a Hono WebSocket server for real-time games). Built casino games end to end, from the React frontend to the odds and payout model, and deployed on Google Cloud.",
         "technologies": [
-          "Architecture Systems",
-          "Full-Stack Development",
-          "Testing",
-          "Deployment",
-          "Maintenance",
-          "Optimization",
-          "Redis",
-          "PostgreSQL",
-          "Fastify",
-          "React.js",
           "TypeScript",
-          "GoogleBigQuery",
-          "GoogleCloudPlatform"
+          "Bun",
+          "PostgreSQL",
+          "Redis",
+          "Prisma",
+          "GCP"
         ]
       },
       {
         "period": "Nov 2024 - Aug 2025",
-        "role": "Master Thesis Intern",
+        "role": "Master's Thesis Intern",
         "company": "Sonae MC",
         "url": "https://mc.sonae.pt",
-        "description": "Developed an AI-powered chatbot MVP to answer enterprise architecture questions about applications, infrastructure, and IT assets, streamlining access to architectural knowledge.",
+        "description": "Built an AI chatbot MVP that answers enterprise architecture questions about Sonae's applications, infrastructure and IT assets. Designed a multi-step GPT-4o pipeline on Azure OpenAI (query rewriting, text-to-SQL, RAG over ChromaDB and answer synthesis) with a Django REST and React front end.",
         "technologies": [
-          "AI",
-          "Chatbot",
-          "Enterprise Architecture",
+          "GPT-4o",
+          "RAG",
+          "text-to-SQL",
+          "ChromaDB",
           "Django",
-          "React.js",
-          "TypeScript",
-          "Vector Database",
-          "PostgreSQL",
-          "REST API"
+          "React"
+        ]
+      },
+      {
+        "period": "Jan 2024 - May 2024",
+        "role": "Founding Engineer",
+        "company": "Sapient Studio",
+        "description": "Architected the Python and JavaScript backend for Safecaring, an AI patient monitoring system that streams camera feeds to a TensorFlow pose estimation model in real time to support fall prevention.",
+        "technologies": [
+          "Python",
+          "JavaScript",
+          "TensorFlow",
+          "Sockets"
         ]
       },
       {
         "period": "Jun 2023 - Sep 2024",
-        "role": "Senior Software Developer",
+        "role": "Senior Software Developer (Part-time)",
         "company": "jeKnowledge",
         "url": "https://jeknowledge.com/",
-        "description": "Develop and maintain web applications using Django and React, ensuring code quality, performance, and reliability.",
+        "description": "Built two full-stack web apps with Django and React: a merchandise e-commerce marketplace and a radiology clinic website now in production. Reviewed code and mentored a trainee developer.",
         "technologies": [
           "Django",
-          "React.js",
+          "React",
           "TypeScript",
-          "REST API"
+          "Mentoring"
         ]
       },
       {
-        "period": "Sep 2023 - Jun 2024",
-        "role": "Event Manager",
-        "company": "Coimbra.Blockchain and Everything.FI",
-        "url": "https://x.com/coimblockchain",
-        "companies": [
-          {
-            "name": "Coimbra.Blockchain",
-            "url": "https://x.com/coimblockchain"
-          },
-          {
-            "name": "Everything.FI",
-            "url": "https://everything.fi"
-          }
-        ],
-        "description": "Organized blockchain and fintech events and workshops, managing logistics, budgets, and speaker coordination to boost participant engagement.",
+        "period": "2023 - 2024",
+        "role": "External Relations Coordinator",
+        "company": "Núcleo de Estudantes de Informática (AAC)",
+        "url": "https://nei.dei.uc.pt/",
+        "description": "Organized two events, Coimbra.Blockchain and Everything.FI, managing logistics, budgets and speakers, and led the team that closed partnerships with companies including Critical Software, Natixis and Accenture.",
         "technologies": [
           "Events",
-          "Workshops",
-          "Fintech",
+          "Partnerships",
           "Logistics"
         ]
       },
       {
-        "period": "Jun 2023 - Jun 2024",
-        "role": "External Relations Coordinator",
-        "company": "Nucleo de Estudantes de Informatica (AAC)",
-        "url": "https://nei.dei.uc.pt/",
-        "description": "Developed strategic partnerships with companies and institutions while coordinating external communication and events to promote initiatives to students.",
-        "technologies": [
-          "Partnerships",
-          "Communications",
-          "Events"
-        ]
-      },
-      {
-        "period": "Jul 2022 - Jul 2024",
+        "period": "2022 - 2024",
         "role": "Organizing Team Member",
         "company": "ETHLisbon",
         "url": "https://ethlisbon.org/",
-        "description": "Recruited and managed approximately 50 volunteers for a web3 hackathon with over 1,000 participants, ensuring smooth event execution and participant experience.",
+        "description": "Recruited and managed around 60 volunteers across two editions of a web3 hackathon with 600+ participants.",
         "technologies": [
-          "Hackathon Ops",
-          "Leadership",
-          "Team Management",
+          "Hackathon Operations",
+          "Volunteer Management",
           "Web3"
         ]
       },
       {
-        "period": "Jul 2022 - 2024",
+        "period": "Jul 2022 - Sep 2023",
         "role": "Blockchain Engineer Apprentice",
         "company": "Subvisual",
         "url": "https://subvisual.com/",
-        "description": "Designed and developed decentralized investment bots using Solidity and React within a team of 4 developers, enabling automated trading strategies on blockchain-based markets.",
+        "description": "Developed decentralized investment bots for automated trading strategies with Solidity and React in a team of 4, deployed and tested on testnet.",
         "technologies": [
           "Solidity",
           "React",
@@ -171,10 +174,28 @@
           "DeFi"
         ]
       }
-    ]
+    ],
+    "downloadResume": "Download PDF",
+    "openResumeInNewTab": "Open in new tab",
+    "resumeFallback": "Your browser cannot preview PDFs here. Download the resume or open it in a new tab."
+  },
+  "hackathons": {
+    "title": "Hackathons & Prizes",
+    "wormhole": {
+      "event": "Activate x Wormhole Miami",
+      "year": "2022",
+      "rank": "2nd",
+      "award": "Best DeFi Project",
+      "extra": "Best Project on NEAR"
+    },
+    "shift": {
+      "event": "Shift APPens",
+      "year": "2024",
+      "rank": "2nd",
+      "award": "place"
+    }
   },
   "contact": {
-    "title": "Get in Touch",
     "heading": "Let's work together.",
     "description": "Have a project in mind or want to collaborate on web, AI, or blockchain solutions? Let's talk.",
     "form": {
@@ -183,10 +204,11 @@
       "email": "Email",
       "emailPlaceholder": "your@email.com",
       "message": "Message",
-      "messagePlaceholder": "Tell me about your project...",
+      "messagePlaceholder": "Tell me about your project…",
       "send": "Send Message",
-      "sending": "Sending...",
-      "sent": "Message Sent!"
+      "sending": "Sending…",
+      "sent": "Message Sent!",
+      "error": "Something went wrong. Please try again or email me directly."
     },
     "email": "Email",
     "location": "Location",
@@ -201,7 +223,9 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "skipToContent": "Skip to content",
+    "switchLanguage": "Switch language"
   },
   "chat": {
     "title": "Chat",
@@ -212,10 +236,10 @@
     "send": "Send message",
     "thinking": "Thinking…",
     "disclaimer": "Answers are generated by an AI using a short bio file. Verify important facts and use Contact for formal inquiries.",
-    "welcome": "Hi! Ask about Lucas's background, skills, or experience — answers are based on the site's bio.",
-    "welcomeNamed": "Hi {name}! Ask about Lucas's background, skills, or experience — answers are based on the site's bio.",
+    "welcome": "Hi! Ask about Lucas's background, skills or experience. Answers are based on the site's bio.",
+    "welcomeNamed": "Hi {name}! Ask about Lucas's background, skills or experience. Answers are based on the site's bio.",
     "errorGeneric": "Something went wrong. Please try again or use the Contact section.",
-    "errorNetwork": "Could not reach the assistant. Check that the chat server is running and try again.",
+    "errorNetwork": "Could not reach the assistant. Please try again in a moment.",
     "linkedin": {
       "connect": "Connect with LinkedIn",
       "connecting": "Connecting…",
@@ -230,12 +254,12 @@
       "profileFieldGivenName": "First name",
       "profileFieldFamilyName": "Last name",
       "profileFieldEmail": "Email",
-      "profileFieldLocale": "Locale",
+      "profileFieldLocale": "Language",
       "profileFieldId": "LinkedIn ID",
       "profileFieldConnectedAt": "Connected",
       "profileVerified": "verified",
       "profileUnverified": "unverified",
-      "profilePrivacy": "I only use this to address you personally — nothing is sent anywhere else."
+      "profilePrivacy": "I only use this to address you personally. Nothing is sent anywhere else."
     }
   }
 }

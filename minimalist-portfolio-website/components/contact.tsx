@@ -9,7 +9,7 @@ import { getTranslations } from "@/i18n";
 
 const socialLinks = [
   { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
-  { label: "Email", href: "mailto:lucasmatiasneto@gmail.com", icon: Mail },
+  { label: "Email", href: "mailto:lucasmatiasanjo@gmail.com", icon: Mail },
 ];
 
 export function Contact({ locale }: { locale: Locale }) {
@@ -20,46 +20,63 @@ export function Contact({ locale }: { locale: Locale }) {
     "idle" | "sending" | "sent" | "error"
   >("idle");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
     setFormStatus("sending");
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          email: data.get("email"),
+          message: data.get("message"),
+          website: data.get("website"),
+        }),
+      });
+      if (!res.ok) throw new Error("send failed");
+      form.reset();
       setFormStatus("sent");
-      setTimeout(() => setFormStatus("idle"), 3000);
-    }, 1000);
+      setTimeout(() => setFormStatus("idle"), 4000);
+    } catch {
+      setFormStatus("error");
+    }
   };
 
   return (
     <section id="contact" className="relative py-32 px-6">
       <div
         ref={ref}
-        className={`mx-auto max-w-3xl transition-all duration-700 ease-out ${
+        className={`mx-auto max-w-4xl transition duration-700 ease-out ${
           isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
         }`}
       >
-        {/* Section label */}
-        <div className="flex items-center gap-3 mb-10">
-          <div className="h-px flex-1 max-w-[40px] bg-border" />
-          <span className="text-xs font-medium tracking-[0.2em] uppercase text-muted-foreground">
-            {t("contact.title")}
-          </span>
-        </div>
 
-        <h2 className="text-2xl font-semibold text-foreground sm:text-3xl text-balance">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl text-balance">
           {t("contact.heading")}
         </h2>
-        <p className="mt-3 text-[15px] text-muted-foreground max-w-md">
+        <p className="mt-3 text-base text-muted-foreground max-w-[52ch]">
           {t("contact.description")}
         </p>
 
         <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-5">
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-3">
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="name"
-                  className="mb-1.5 block text-[11px] font-medium tracking-wide uppercase text-muted-foreground"
+                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
                 >
                   {t("contact.form.name")}
                 </label>
@@ -67,15 +84,16 @@ export function Contact({ locale }: { locale: Locale }) {
                   id="name"
                   name="name"
                   type="text"
+                  autoComplete="name"
                   required
-                  className="w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-muted-foreground focus:outline-none transition-colors"
+                  className="w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors"
                   placeholder={t("contact.form.namePlaceholder")}
                 />
               </div>
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block text-[11px] font-medium tracking-wide uppercase text-muted-foreground"
+                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
                 >
                   {t("contact.form.email")}
                 </label>
@@ -83,8 +101,11 @@ export function Contact({ locale }: { locale: Locale }) {
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
                   required
-                  className="w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-muted-foreground focus:outline-none transition-colors"
+                  className="w-full rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors"
                   placeholder={t("contact.form.emailPlaceholder")}
                 />
               </div>
@@ -92,7 +113,7 @@ export function Contact({ locale }: { locale: Locale }) {
             <div>
               <label
                 htmlFor="message"
-                className="mb-1.5 block text-[11px] font-medium tracking-wide uppercase text-muted-foreground"
+                className="mb-1.5 block text-xs font-medium text-muted-foreground"
               >
                 {t("contact.form.message")}
               </label>
@@ -101,14 +122,14 @@ export function Contact({ locale }: { locale: Locale }) {
                 name="message"
                 required
                 rows={5}
-                className="w-full resize-none rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-muted-foreground focus:outline-none transition-colors"
+                className="w-full resize-none rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors"
                 placeholder={t("contact.form.messagePlaceholder")}
               />
             </div>
             <button
               type="submit"
               disabled={formStatus === "sending"}
-              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-all hover:scale-[1.02] hover:bg-zinc-100 hover:text-zinc-950 active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-foreground disabled:hover:text-background dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:disabled:hover:bg-foreground dark:disabled:hover:text-background"
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition duration-200 hover:bg-foreground/85 active:scale-[0.98] disabled:opacity-50"
             >
               {formStatus === "sending" ? (
                 t("contact.form.sending")
@@ -117,38 +138,42 @@ export function Contact({ locale }: { locale: Locale }) {
               ) : (
                 <>
                   {t("contact.form.send")}
-                  <Send size={14} />
+                  <Send size={14} aria-hidden="true" />
                 </>
               )}
             </button>
+            <p role="status" aria-live="polite" className="text-sm text-red-400">
+              {formStatus === "error" ? t("contact.form.error") : ""}
+            </p>
           </form>
 
           {/* Sidebar info */}
           <div className="flex flex-col justify-between lg:col-span-2">
             <div className="space-y-6">
               <div>
-                <h3 className="text-[11px] font-medium tracking-wide uppercase text-muted-foreground mb-2">
+                <h3 className="text-xs font-medium text-muted-foreground mb-2">
                   {t("contact.email")}
                 </h3>
                 <a
-                  href="mailto:lucasmatiasneto@gmail.com"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
+                  href="mailto:lucasmatiasanjo@gmail.com"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-brand"
                 >
-                  lucasmatiasneto@gmail.com
+                  lucasmatiasanjo@gmail.com
                   <ArrowUpRight
+                    aria-hidden="true"
                     size={13}
                     className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 </a>
               </div>
               <div>
-                <h3 className="text-[11px] font-medium tracking-wide uppercase text-muted-foreground mb-2">
+                <h3 className="text-xs font-medium text-muted-foreground mb-2">
                   {t("contact.location")}
                 </h3>
                 <p className="text-sm text-foreground">Coimbra, Portugal</p>
               </div>
               <div>
-                <h3 className="text-[11px] font-medium tracking-wide uppercase text-muted-foreground mb-3">
+                <h3 className="text-xs font-medium text-muted-foreground mb-3">
                   {t("contact.socials")}
                 </h3>
                 <div className="flex gap-2">
@@ -158,10 +183,10 @@ export function Contact({ locale }: { locale: Locale }) {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all hover:border-muted-foreground/40 hover:text-foreground hover:bg-muted"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:border-muted-foreground/40 hover:text-foreground hover:bg-muted"
                       aria-label={social.label}
                     >
-                      <social.icon size={15} />
+                      <social.icon size={15} aria-hidden="true" />
                     </a>
                   ))}
                 </div>

@@ -1,28 +1,25 @@
 {
   "metadata": {
-    "title": "Lucas Matias Neto Anjo | Desenvolvedor Full-stack",
-    "description": "Desenvolvedor full-stack especializado em engenharia de software e sistemas de informação."
+    "title": "Lucas Matias Neto Anjo | Desenvolvedor de Software",
+    "description": "Desenvolvedor de software especializado em engenharia de software e sistemas de informação."
   },
   "nav": {
     "about": "Sobre",
-    "skills": "Habilidades",
+    "skills": "Competências",
     "projects": "Projetos",
     "experience": "Experiência",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "prizes": "Prémios"
   },
   "hero": {
     "greeting": "Olá, eu sou Lucas Matias Neto Anjo.",
-    "tagline": "Desenvolvedor de software full-stack.",
-    "description": "Focado em aplicações web escaláveis, sistemas empresariais e soluções blockchain.",
-    "viewProjects": "Ver Projetos",
-    "contactMe": "Entre em Contacto",
-    "scroll": "Ver mais"
+    "tagline": "Desenvolvedor de software.",
+    "description": "Focado em aplicações web escaláveis, sistemas empresariais, soluções blockchain e projetos de IA.",
+    "contactMe": "Entre em contacto"
   },
   "about": {
-    "title": "Sobre",
-    "heading": "Desenvolvedor full-stack focado em engenharia de software, sistemas de informação e produtos digitais confiáveis.",
-    "description1": "Atualmente cursando o Mestrado em Engenharia de Software e Sistemas de Informação na Universidade de Coimbra, após a Licenciatura em Engenharia Informática.",
-    "description2": "Experiência prática em todo o ciclo de desenvolvimento - da arquitetura ao deployment - além de projetos de chatbot com IA e blockchain e liderança em eventos técnicos.",
+    "heading": "Desenvolvedor de software focado em engenharia de software, sistemas de informação e produtos digitais confiáveis.",
+    "description2": "Experiência prática em todo o ciclo de desenvolvimento, da arquitetura ao deployment, além de projetos de chatbot com IA e blockchain e liderança de eventos técnicos.",
     "highlights": {
       "cleanCode": {
         "title": "Engenharia de Software",
@@ -30,21 +27,49 @@
       },
       "designDriven": {
         "title": "Blockchain e IA",
-        "description": "Apps descentralizadas e um chatbot de IA para conhecimento corporativo."
+        "description": "Aplicações descentralizadas (dApps) e um chatbot de IA para conhecimento empresarial."
       },
       "performance": {
         "title": "Entrega Full-Stack",
-        "description": "De protótipos a deploys em produção e otimização."
+        "description": "De protótipos a deployments em produção, com otimização contínua."
       }
-    }
+    },
+    "description1": "Atualmente a frequentar o Mestrado em Engenharia de Software e Sistemas de Informação na Universidade de Coimbra, após concluir a Licenciatura em Engenharia Informática."
+  },
+  "essence": {
+    "title": "A minha essência",
+    "subtitle": "Aquilo que me move para lá do código: curiosidade, cuidado e comunidade.",
+    "pillars": [
+      {
+        "title": "Curiosidade",
+        "description": "Da blockchain à IA, aprendo a construir e só paro quando percebo como tudo funciona por dentro."
+      },
+      {
+        "title": "Cuidado no detalhe",
+        "description": "Arquitetura clara, código limpo e interfaces agradáveis de usar."
+      },
+      {
+        "title": "Comunidade",
+        "description": "Organizo eventos, lidero voluntários e acredito que crescemos mais em conjunto."
+      }
+    ]
   },
   "skills": {
-    "title": "Habilidades e Tecnologias",
+    "title": "Competências e Tecnologias",
     "categories": {
+      "languages": "Linguagens de programação",
+      "backend": "Backend e dados",
       "frontend": "Frontend",
-      "backend": "Backend",
-      "tools": "Ferramentas e DevOps",
-      "other": "Outros"
+      "tools": "Cloud e ferramentas",
+      "ai": "IA / ML",
+      "spoken": "Idiomas"
+    },
+    "items": {
+      "portuguese": "Português (Nativo)",
+      "english": "Inglês (Avançado)",
+      "french": "Francês (Avançado)",
+      "teamManagement": "Gestão de Equipas",
+      "enterpriseArchitecture": "Arquitetura Empresarial"
     }
   },
   "projects": {
@@ -55,88 +80,81 @@
   "experience": {
     "title": "Experiência",
     "at": "na",
-    "viewResume": "Ver Currículo Completo",
+    "viewResume": "Ver currículo completo",
     "items": [
       {
-        "period": "Jul 2024 - Presente",
-        "role": "Desenvolvedor Full-Stack",
+        "period": "Jul 2024 - Abr 2026",
+        "role": "Desenvolvedor de Software",
         "company": "Sumcap",
         "url": "https://sumcap.xyz",
-        "description": "Projeto e implementação de soluções de software completas, desde a arquitetura do sistema até o deployment em produção, garantindo escalabilidade e integração com infraestrutura existente. Contribuição em todo o ciclo de desenvolvimento incluindo codificação, testes, deployment, manutenção e otimização.",
+        "description": "Reconstrução do processamento de transações para manter a consistência sob carga concorrente, camada de cache em Redis que reduziu as chamadas à base de dados e serviços TypeScript em Bun (API REST em Elysia e servidor WebSocket em Hono para jogos em tempo real). Desenvolvimento de jogos de casino de ponta a ponta, do frontend em React ao modelo de probabilidades e prémios, com deploy no Google Cloud.",
         "technologies": [
-          "Arquitetura",
-          "Full-Stack",
-          "Testes",
-          "Deployment"
+          "TypeScript",
+          "Bun",
+          "PostgreSQL",
+          "Redis",
+          "Prisma",
+          "GCP"
         ]
       },
       {
         "period": "Nov 2024 - Ago 2025",
-        "role": "Estagiário de Tese de Mestrado",
+        "role": "Estagiário de Dissertação de Mestrado",
         "company": "Sonae MC",
         "url": "https://mc.sonae.pt",
-        "description": "Desenvolvimento de um chatbot MVP com IA para responder questões sobre arquitetura empresarial relacionadas com aplicações, infraestrutura e ativos de TI, simplificando o acesso ao conhecimento arquitetural.",
+        "description": "Desenvolvimento de um chatbot MVP com IA que responde a questões de arquitetura empresarial sobre as aplicações, a infraestrutura e os ativos de TI da Sonae. Desenho de um pipeline GPT-4o em vários passos no Azure OpenAI (reescrita de perguntas, text-to-SQL, RAG sobre ChromaDB e síntese de respostas), com frontend em React e backend em Django REST.",
         "technologies": [
-          "IA",
-          "Chatbot",
-          "Arquitetura Empresarial",
-          "Base de Conhecimento"
+          "GPT-4o",
+          "RAG",
+          "text-to-SQL",
+          "ChromaDB",
+          "Django",
+          "React"
+        ]
+      },
+      {
+        "period": "Jan 2024 - Mai 2024",
+        "role": "Engenheiro Fundador",
+        "company": "Sapient Studio",
+        "description": "Arquitetura do backend em Python e JavaScript do Safecaring, um sistema de monitorização de pacientes com IA que envia imagens de câmaras em tempo real para um modelo TensorFlow de estimativa de pose, para apoiar a prevenção de quedas.",
+        "technologies": [
+          "Python",
+          "JavaScript",
+          "TensorFlow",
+          "Sockets"
         ]
       },
       {
         "period": "Jun 2023 - Set 2024",
-        "role": "Desenvolvedor Sénior",
+        "role": "Desenvolvedor Sénior (part-time)",
         "company": "jeKnowledge",
         "url": "https://jeknowledge.com/",
-        "description": "Desenvolvimento e manutenção de aplicações web usando Django e React, garantindo qualidade de código, performance e confiabilidade.",
+        "description": "Desenvolvimento de duas aplicações web full-stack com Django e React: um marketplace de merchandising e o site de uma clínica de radiologia, já em produção. Revisão de código e mentoria de um programador estagiário.",
         "technologies": [
           "Django",
           "React",
-          "Aplicações Web",
-          "Performance"
+          "TypeScript",
+          "Mentoria"
         ]
       },
       {
-        "period": "Set 2023 - Jun 2024",
-        "role": "Gestor de Eventos",
-        "company": "Coimbra.Blockchain and Everything.FI",
-        "url": "https://x.com/coimblockchain",
-        "companies": [
-          {
-            "name": "Coimbra.Blockchain",
-            "url": "https://x.com/coimblockchain"
-          },
-          {
-            "name": "Everything.FI",
-            "url": "https://everything.fi"
-          }
-        ],
-        "description": "Organização de eventos e workshops de blockchain e fintech, gerindo logística, orçamentos e coordenação de oradores para aumentar o envolvimento dos participantes.",
+        "period": "2023 - 2024",
+        "role": "Coordenador de Relações Externas",
+        "company": "Núcleo de Estudantes de Informática (AAC)",
+        "url": "https://nei.dei.uc.pt/",
+        "description": "Organização de dois eventos, Coimbra.Blockchain e Everything.FI, com gestão de logística, orçamentos e oradores, e liderança da equipa que fechou parcerias com empresas como a Critical Software, a Natixis e a Accenture.",
         "technologies": [
           "Eventos",
-          "Workshops",
-          "Fintech",
+          "Parcerias",
           "Logística"
         ]
       },
       {
-        "period": "Jun 2023 - Jun 2024",
-        "role": "Coordenador de Relações Externas",
-        "company": "Núcleo de Estudantes de Informática (AAC)",
-        "url": "https://nei.dei.uc.pt/",
-        "description": "Desenvolvimento de parcerias estratégicas com empresas e instituições, coordenando comunicação externa e eventos para promover iniciativas junto dos estudantes.",
-        "technologies": [
-          "Parcerias",
-          "Comunicação",
-          "Eventos"
-        ]
-      },
-      {
-        "period": "Jul 2022 - Jul2024",
+        "period": "2022 - 2024",
         "role": "Membro da Equipa Organizadora",
         "company": "ETHLisbon",
         "url": "https://ethlisbon.org/",
-        "description": "Recrutamento e gestão de aproximadamente 50 voluntários para um hackathon web3 com mais de 1.000 participantes, garantindo execução suave do evento e experiência dos participantes.",
+        "description": "Recrutamento e gestão de cerca de 60 voluntários ao longo de duas edições de um hackathon web3 com mais de 600 participantes.",
         "technologies": [
           "Operações de Hackathon",
           "Gestão de Voluntários",
@@ -144,11 +162,11 @@
         ]
       },
       {
-        "period": "Jul 2022 - 2024",
+        "period": "Jul 2022 - Set 2023",
         "role": "Aprendiz de Engenheiro Blockchain",
         "company": "Subvisual",
         "url": "https://subvisual.com/",
-        "description": "Projeto e desenvolvimento de bots de investimento descentralizados usando Solidity e React numa equipa de 4 desenvolvedores, permitindo estratégias de trading automatizadas em mercados baseados em blockchain.",
+        "description": "Desenvolvimento de bots de investimento descentralizados para estratégias de trading automatizadas com Solidity e React, numa equipa de 4 pessoas, com deploy e testes em testnet.",
         "technologies": [
           "Solidity",
           "React",
@@ -156,37 +174,58 @@
           "DeFi"
         ]
       }
-    ]
+    ],
+    "downloadResume": "Transferir PDF",
+    "openResumeInNewTab": "Abrir num novo separador",
+    "resumeFallback": "O seu browser não consegue pré-visualizar PDFs aqui. Transfira o currículo ou abra-o num novo separador."
+  },
+  "hackathons": {
+    "title": "Hackathons e Prémios",
+    "wormhole": {
+      "event": "Activate x Wormhole Miami",
+      "year": "2022",
+      "rank": "2.º",
+      "award": "Melhor Projeto DeFi",
+      "extra": "Melhor Projeto na NEAR"
+    },
+    "shift": {
+      "event": "Shift APPens",
+      "year": "2024",
+      "rank": "2.º",
+      "award": "lugar"
+    }
   },
   "contact": {
-    "title": "Entre em Contacto",
     "heading": "Vamos trabalhar juntos.",
     "description": "Tem um projeto em mente ou quer colaborar em soluções web, IA ou blockchain? Vamos conversar.",
     "form": {
       "name": "Nome",
-      "namePlaceholder": "Seu nome",
+      "namePlaceholder": "O seu nome",
       "email": "Email",
-      "emailPlaceholder": "seu@email.com",
+      "emailPlaceholder": "o.seu@email.com",
       "message": "Mensagem",
-      "messagePlaceholder": "Conte-me sobre seu projeto...",
-      "send": "Enviar Mensagem",
-      "sending": "Enviando...",
-      "sent": "Mensagem Enviada!"
+      "messagePlaceholder": "Conte-me sobre o seu projeto…",
+      "send": "Enviar mensagem",
+      "sending": "Enviando…",
+      "sent": "Mensagem enviada!",
+      "error": "Algo correu mal. Tente novamente ou envie-me um email diretamente."
     },
     "email": "Email",
     "location": "Localização",
-    "socials": "Redes Sociais"
+    "socials": "Redes sociais"
   },
   "footer": {
     "designedBy": "Desenhado e construído por Lucas Matias Neto Anjo",
     "backToTop": "Voltar ao topo",
-    "builtWith": "Construído com Next.js & Tailwind CSS"
+    "builtWith": "Construído com Next.js e Tailwind CSS"
   },
   "common": {
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
     "switchToLight": "Alternar para modo claro",
-    "switchToDark": "Alternar para modo escuro"
+    "switchToDark": "Alternar para modo escuro",
+    "skipToContent": "Saltar para o conteúdo",
+    "switchLanguage": "Mudar de idioma"
   },
   "chat": {
     "title": "Chat",
@@ -197,10 +236,10 @@
     "send": "Enviar mensagem",
     "thinking": "A pensar…",
     "disclaimer": "As respostas são geradas por IA com base num ficheiro de biografia. Confirme factos importantes e use Contacto para pedidos formais.",
-    "welcome": "Olá! Pergunte sobre a experiência, competências ou percurso do Lucas — as respostas usam a biografia do site.",
-    "welcomeNamed": "Olá {name}! Pergunte sobre a experiência, competências ou percurso do Lucas — as respostas usam a biografia do site.",
+    "welcome": "Olá! Pergunte sobre a experiência, as competências ou o percurso do Lucas. As respostas baseiam-se na biografia do site.",
+    "welcomeNamed": "Olá {name}! Pergunte sobre a experiência, as competências ou o percurso do Lucas. As respostas baseiam-se na biografia do site.",
     "errorGeneric": "Algo correu mal. Tente novamente ou use a secção Contacto.",
-    "errorNetwork": "Não foi possível contactar o assistente. Verifique se o servidor de chat está a correr e tente de novo.",
+    "errorNetwork": "Não foi possível contactar o assistente. Tente novamente dentro de instantes.",
     "linkedin": {
       "connect": "Ligar com o LinkedIn",
       "connecting": "A ligar…",
@@ -209,8 +248,8 @@
       "popupBlocked": "A janela popup foi bloqueada. Permita-a e tente novamente.",
       "error": "Não foi possível ligar ao LinkedIn. Tente novamente.",
       "consent": "Lemos apenas o seu nome, e-mail e foto de perfil para que o assistente o possa tratar pelo nome.",
-      "profileIntro": "Obrigado por se ligar, {name}! Foi isto que o LinkedIn me partilhou:",
-      "profileIntroAnonymous": "Obrigado por se ligar! Foi isto que o LinkedIn me partilhou:",
+      "profileIntro": "Obrigado pela ligação, {name}! Foi isto que o LinkedIn partilhou comigo:",
+      "profileIntroAnonymous": "Obrigado pela ligação! Foi isto que o LinkedIn partilhou comigo:",
       "profileFieldName": "Nome completo",
       "profileFieldGivenName": "Primeiro nome",
       "profileFieldFamilyName": "Apelido",
@@ -220,7 +259,7 @@
       "profileFieldConnectedAt": "Ligado às",
       "profileVerified": "verificado",
       "profileUnverified": "não verificado",
-      "profilePrivacy": "Uso isto só para o tratar pelo nome — nada é enviado para outro lado."
+      "profilePrivacy": "Uso isto só para o tratar pelo nome. Nada é enviado para outro lado."
     }
   }
 }

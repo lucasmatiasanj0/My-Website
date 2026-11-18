@@ -62,7 +62,7 @@ function ProjectCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-xl border border-border bg-card transition-all duration-500 ease-out hover:border-muted-foreground/30 ${
+      className={`group relative overflow-hidden rounded-xl border border-border bg-card transition duration-500 ease-out hover:border-muted-foreground/30 ${
         isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       }`}
       style={{ transitionDelay: `${index * 100}ms` }}
@@ -75,7 +75,7 @@ function ProjectCard({
           src={project.image || "/placeholder.svg"}
           alt={project.title}
           fill
-          className={`object-cover transition-all duration-700 ${
+          className={`object-cover transition duration-700 ${
             isHovered ? "scale-105 brightness-50" : "scale-100 brightness-100 dark:brightness-75"
           }`}
         />
@@ -87,7 +87,7 @@ function ProjectCard({
         >
           <a
             href={project.liveUrl}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition-all hover:scale-110 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition hover:scale-110 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
             aria-label={t("projects.viewLive", { title: project.title })}
           >
             <ArrowUpRight size={16} />
@@ -108,7 +108,7 @@ function ProjectCard({
           <h3 className="text-sm font-semibold text-foreground">{project.title}</h3>
           <ArrowUpRight
             size={14}
-            className="mt-0.5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            className="mt-0.5 shrink-0 text-muted-foreground transition duration-300 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </div>
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
@@ -139,7 +139,7 @@ export function Projects({ locale }: { locale: Locale }) {
       <div ref={ref} className="mx-auto max-w-4xl">
         {/* Section label */}
         <div
-          className={`flex items-center gap-3 mb-10 transition-all duration-700 ease-out ${
+          className={`flex items-center gap-3 mb-10 transition duration-700 ease-out ${
             isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
         >

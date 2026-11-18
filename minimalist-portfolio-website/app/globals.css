@@ -21,15 +21,16 @@
     --secondary: 0 0% 94%;
     --secondary-foreground: 0 0% 15%;
     --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
+    --muted-foreground: 0 0% 33%;
     --accent: 0 0% 94%;
     --accent-foreground: 0 0% 15%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
+    --border: 0 0% 82%;
+    --input: 0 0% 78%;
     --ring: 0 0% 5%;
     --radius: 0.75rem;
+    --brand: var(--brand-h) var(--brand-s) var(--brand-l);
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -45,6 +46,7 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
+    --brand: 158 64% 52%;
     --background: 0 0% 3%;
     --foreground: 0 0% 93%;
     --card: 0 0% 6%;
@@ -56,7 +58,7 @@
     --secondary: 0 0% 10%;
     --secondary-foreground: 0 0% 70%;
     --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 0 0% 63%;
     --accent: 0 0% 10%;
     --accent-foreground: 0 0% 70%;
     --destructive: 0 62.8% 30.6%;
@@ -159,5 +161,79 @@ section[id] {
   [data-native-cursor] [role="button"],
   [data-native-cursor] a {
     cursor: pointer !important;
+  }
+}
+
+/* ---------- Accents & a11y ---------- */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+a, button, [role="button"], input, textarea { touch-action: manipulation; }
+
+:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2px;
+  transform-origin: left;
+  background: hsl(var(--brand));
+}
+
+/* Soft green glows behind the opening section. */
+.green-blur {
+  position: absolute;
+  border-radius: 9999px;
+  background: hsl(var(--brand) / 0.22);
+  filter: blur(100px);
+  animation: green-drift 20s ease-in-out infinite;
+}
+@keyframes green-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, -30px, 0) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .green-blur { animation: none; }
+}
+
+/* Light theme: a single blue accent. Dark theme keeps the green. */
+@property --brand-h { syntax: "<number>"; inherits: true; initial-value: 215; }
+@property --brand-s { syntax: "<percentage>"; inherits: true; initial-value: 85%; }
+@property --brand-l { syntax: "<percentage>"; inherits: true; initial-value: 44%; }
+
+html.light {
+  --brand-h: 215;
+  --brand-s: 85%;
+  --brand-l: 44%;
+}
+
+.light .green-blur {
+  background: hsl(215 90% 60% / 0.28);
+  filter: blur(90px);
+}
+
+/* Smooth light/dark switch: colours ease over ~0.7s while the class is on <html>. */
+.theme-changing,
+.theme-changing *,
+.theme-changing *::before,
+.theme-changing *::after {
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease,
+    border-color 0.7s ease,
+    fill 0.7s ease,
+    stroke 0.7s ease,
+    box-shadow 0.7s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-changing,
+  .theme-changing *,
+  .theme-changing *::before,
+  .theme-changing *::after {
+    transition: none !important;
   }
 }

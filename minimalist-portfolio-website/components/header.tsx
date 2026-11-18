@@ -8,7 +8,7 @@ import { Locale, locales, localeNames } from "@/i18n/config";
 import { getTranslations } from "@/i18n";
 
 /** Section `id`s for nav + scroll spy (keep aligned with `navLinks` hrefs). */
-const NAV_SECTION_IDS = ["about", "skills", "experience", "contact"] as const;
+const NAV_SECTION_IDS = ["about", "skills", "experience", "hackathons", "contact"] as const;
 
 export function Header({ locale }: { locale: Locale }) {
   const { t } = getTranslations(locale);
@@ -23,6 +23,7 @@ export function Header({ locale }: { locale: Locale }) {
     { label: t("nav.projects"), href: "#projects" },
      */
     { label: t("nav.experience"), href: "#experience" },
+    { label: t("nav.prizes"), href: "#hackathons" },
     { label: t("nav.contact"), href: "#contact" },
   ];
 
@@ -46,6 +47,8 @@ export function Header({ locale }: { locale: Locale }) {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
+      // Back at the very top no section is active (the menu kept the last one).
+      if (window.scrollY < 50) setActiveSection("");
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -116,13 +119,17 @@ export function Header({ locale }: { locale: Locale }) {
   }, [isMobileMenuOpen]);
 
   const toggleTheme = () => {
+    // Let every colour ease between themes instead of snapping.
+    const root = document.documentElement;
+    root.classList.add("theme-changing");
+    window.setTimeout(() => root.classList.remove("theme-changing"), 900);
     setTheme(theme === "dark" ? "light" : "dark");
   };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-4 pointer-events-none">
       <nav
-        className={`pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-2 transition-all duration-200 ${
+        className={`pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-2 transition duration-200 ${
           isScrolled
             ? "border-border bg-background/70 shadow-lg shadow-background/5 backdrop-blur-xl"
             : "border-transparent bg-transparent"
@@ -131,7 +138,7 @@ export function Header({ locale }: { locale: Locale }) {
         {/* Logo */}
         <a
           href="#"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold transition-all hover:scale-105 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold transition hover:scale-105 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
         >
           LA
         </a>
@@ -143,7 +150,7 @@ export function Header({ locale }: { locale: Locale }) {
               key={link.href}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150 ${
+              className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition duration-150 ${
                 activeSection === link.href
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -165,9 +172,9 @@ export function Header({ locale }: { locale: Locale }) {
           <button
             onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
             className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
-            aria-label="Switch language"
+            aria-label={t("common.switchLanguage")}
           >
-            <Globe size={15} />
+            <Globe size={15} aria-hidden="true" />
           </button>
           {isLanguageMenuOpen && (
             <>
@@ -220,7 +227,7 @@ export function Header({ locale }: { locale: Locale }) {
 
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 top-0 z-[-1] bg-background/95 backdrop-blur-xl transition-all duration-200 md:hidden ${
+        className={`fixed inset-0 top-0 z-[-1] bg-background/95 backdrop-blur-xl transition duration-200 md:hidden ${
           isMobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
@@ -232,7 +239,7 @@ export function Header({ locale }: { locale: Locale }) {
               key={link.href}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="text-2xl font-medium text-foreground transition-all duration-150 hover:text-muted-foreground"
+              className="text-2xl font-medium text-foreground transition duration-150 hover:text-muted-foreground"
               style={{
                 transitionDelay: isMobileMenuOpen ? `${idx * 50}ms` : "0ms",
                 opacity: isMobileMenuOpen ? 1 : 0,
