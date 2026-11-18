@@ -7,6 +7,12 @@ import { Linkedin, Mail, Send, ArrowUpRight } from "lucide-react";
 import { Locale } from "@/i18n/config";
 import { getTranslations } from "@/i18n";
 
+/**
+ * FormSubmit forwards the message to the owner's inbox. Set NEXT_PUBLIC_CONTACT_FORM_ID to the
+ * private ID from the activation email to keep the plain address out of the request.
+ */
+const FORM_TARGET = process.env.NEXT_PUBLIC_CONTACT_FORM_ID || "lucasmatiasanjo@gmail.com";
+
 const socialLinks = [
   { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
   { label: "Email", href: "mailto:lucasmatiasanjo@gmail.com", icon: Mail },
@@ -26,17 +32,26 @@ export function Contact({ locale }: { locale: Locale }) {
     const data = new FormData(form);
     setFormStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
+      // Sent straight from the visitor's browser: FormSubmit refuses requests that
+      // come from hosting providers' servers, so a server-side relay does not work.
+      const res = await fetch(`https://formsubmit.co/ajax/${FORM_TARGET}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
           message: data.get("message"),
-          website: data.get("website"),
+          _honey: data.get("_honey"),
+          _replyto: data.get("email"),
+          _subject: `Portfolio contact from ${data.get("name")}`,
+          _template: "table",
+          _captcha: "false",
         }),
       });
-      if (!res.ok) throw new Error("send failed");
+      const result = (await res.json().catch(() => null)) as { success?: string | boolean } | null;
+      if (!res.ok || !result || result.success === false || result.success === "false") {
+        throw new Error("send failed");
+      }
       form.reset();
       setFormStatus("sent");
       setTimeout(() => setFormStatus("idle"), 4000);
@@ -66,7 +81,7 @@ export function Contact({ locale }: { locale: Locale }) {
           <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-3">
             <input
               type="text"
-              name="website"
+              name="_honey"
               tabIndex={-1}
               autoComplete="off"
               aria-hidden="true"
