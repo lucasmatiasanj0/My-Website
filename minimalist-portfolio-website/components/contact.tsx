@@ -31,6 +31,21 @@ export function Contact({ locale }: { locale: Locale }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     setFormStatus("sending");
+    const values = {
+      name: String(data.get("name") ?? ""),
+      email: String(data.get("email") ?? ""),
+      message: String(data.get("message") ?? ""),
+    };
+    // FormSubmit only answers once it has sent the email, which can take 10s on a phone.
+    // After a short wait, show the message as sent and keep confirming in the background;
+    // if it really fails, bring back what was typed and show the error.
+    let settled = false;
+    const optimistic = window.setTimeout(() => {
+      if (settled) return;
+      form.reset();
+      setFormStatus("sent");
+      window.setTimeout(() => setFormStatus((s) => (s === "sent" ? "idle" : s)), 4000);
+    }, 1500);
     try {
       // Sent straight from the visitor's browser: FormSubmit refuses requests that
       // come from hosting providers' servers, so a server-side relay does not work.
@@ -38,12 +53,10 @@ export function Contact({ locale }: { locale: Locale }) {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          name: data.get("name"),
-          email: data.get("email"),
-          message: data.get("message"),
+          ...values,
           _honey: data.get("_honey"),
-          _replyto: data.get("email"),
-          _subject: `Portfolio contact from ${data.get("name")}`,
+          _replyto: values.email,
+          _subject: `Portfolio contact from ${values.name}`,
           _template: "table",
           _captcha: "false",
         }),
@@ -52,10 +65,20 @@ export function Contact({ locale }: { locale: Locale }) {
       if (!res.ok || !result || result.success === false || result.success === "false") {
         throw new Error("send failed");
       }
+      settled = true;
+      window.clearTimeout(optimistic);
       form.reset();
       setFormStatus("sent");
-      setTimeout(() => setFormStatus("idle"), 4000);
+      window.setTimeout(() => setFormStatus((s) => (s === "sent" ? "idle" : s)), 4000);
     } catch {
+      settled = true;
+      window.clearTimeout(optimistic);
+      for (const [key, value] of Object.entries(values)) {
+        const field = form.elements.namedItem(key);
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          if (!field.value) field.value = value;
+        }
+      }
       setFormStatus("error");
     }
   };
