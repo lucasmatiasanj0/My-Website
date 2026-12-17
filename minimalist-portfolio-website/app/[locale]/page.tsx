@@ -5,6 +5,7 @@ import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Hackathons } from "@/components/hackathons";
 import { Contact } from "@/components/contact";
+import { Plinko } from "@/components/plinko";
 import { Footer } from "@/components/footer";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { getTranslations } from "@/i18n";
@@ -36,6 +37,7 @@ export default async function Page({
         */}
         <Experience locale={locale} />
         <Hackathons locale={locale} />
+        <Plinko locale={locale} />
         <Contact locale={locale} />
       </main>
       <Footer locale={locale} />
