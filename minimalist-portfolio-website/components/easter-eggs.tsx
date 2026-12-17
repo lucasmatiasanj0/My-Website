@@ -5,14 +5,17 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Locale } from "@/i18n/config";
 
 /**
- * Hidden easter eggs. Found eggs are remembered in localStorage, and a small counter
- * appears after the first find. Self-contained: strings live here so the main
- * translation files stay untouched.
+ * Hidden easter eggs, chained by clues. The hunt starts in the browser console (and in a
+ * data attribute for anyone reading the DOM). Every egg found reveals the clue to the next
+ * one, both in the toast and in the console, and `lucas.hint()` repeats it.
+ * Found eggs are remembered in localStorage. Strings live here so the main translation
+ * files stay untouched.
  */
 
 type EggId = "konami" | "matcha" | "hire" | "disco" | "console" | "trophy";
 
-const EGGS: EggId[] = ["konami", "matcha", "hire", "disco", "console", "trophy"];
+/** The order of the trail: each egg's clue is given when the one before it is found. */
+const EGGS: EggId[] = ["console", "konami", "matcha", "hire", "trophy", "disco"];
 
 const STRINGS: Record<
   Locale,
@@ -22,6 +25,11 @@ const STRINGS: Record<
     allFound: string;
     reset: string;
     close: string;
+    nextClue: string;
+    consoleIntro: string;
+    consoleFound: (name: string, n: number, total: number) => string;
+    consoleAll: string;
+    domHint: string;
     eggs: Record<EggId, { name: string; hint: string; message: string }>;
   }
 > = {
@@ -31,13 +39,18 @@ const STRINGS: Record<
     allFound: "You found them all. You clearly pay attention to detail. Let's talk!",
     reset: "Reset",
     close: "Close",
+    nextClue: "Next clue",
+    consoleIntro: "There are 6 easter eggs hidden on this site, and each one leads to the next.\nClue #1: say hello to me. Type lucas.hello()",
+    consoleFound: (name, n, total) => `🥚 ${name} (${n}/${total})`,
+    consoleAll: "🏆 All 6 found. You read the clues like a real dev. lucasmatiasanjo@gmail.com",
+    domHint: "Psst, developer: the hunt starts in the console.",
     eggs: {
-      konami: { name: "Old-school gamer", hint: "↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respect." },
-      matcha: { name: "Matcha break", hint: "Type my favourite drink", message: "Matcha time 🍵" },
-      hire: { name: "Root access", hint: "Type a magic word with sudo powers", message: "sudo hire lucas → permission granted ✅" },
-      disco: { name: "Disco mode", hint: "Can't decide between light and dark?", message: "Light, dark, light, dark… disco! 🪩" },
-      console: { name: "Curious developer", hint: "Developers look under the hood", message: "You found the console secret. Fellow dev spotted 👀" },
-      trophy: { name: "Trophy hunter", hint: "Big numbers like to be clicked", message: "Shiny trophy 🏆 Miami 2022 was a good week." },
+      console: { name: "Curious developer", hint: "Developers look under the hood. Open the browser console (F12).", message: "You found the console secret. Fellow dev spotted 👀" },
+      konami: { name: "Old-school gamer", hint: "A cheat code from 1986 still works here. It starts with ↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respect." },
+      matcha: { name: "Matcha break", hint: "I run on green tea, not coffee. Type its name anywhere on the page.", message: "Matcha time 🍵" },
+      hire: { name: "Root access", hint: "Superuser powers get things done. Type the four letters that grant them.", message: "sudo hire lucas → permission granted ✅" },
+      trophy: { name: "Trophy hunter", hint: "Miami 2022 left a big number on this page. Click it three times, fast.", message: "Shiny trophy 🏆 Miami 2022 was a good week." },
+      disco: { name: "Disco mode", hint: "Can't decide between light and dark? Switch the theme 4 times in 3 seconds.", message: "Light, dark, light, dark… disco! 🪩" },
     },
   },
   pt: {
@@ -46,13 +59,18 @@ const STRINGS: Record<
     allFound: "Encontraste todos. Tens mesmo atenção ao detalhe. Vamos falar!",
     reset: "Recomeçar",
     close: "Fechar",
+    nextClue: "Próxima pista",
+    consoleIntro: "Há 6 easter eggs escondidos neste site, e cada um leva ao seguinte.\nPista n.º 1: diz-me olá. Escreve lucas.hello()",
+    consoleFound: (name, n, total) => `🥚 ${name} (${n}/${total})`,
+    consoleAll: "🏆 Encontraste os 6. Leste as pistas como um verdadeiro dev. lucasmatiasanjo@gmail.com",
+    domHint: "Psst, programador: a caça começa na consola.",
     eggs: {
-      konami: { name: "Gamer à antiga", hint: "↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respeito." },
-      matcha: { name: "Pausa para matcha", hint: "Escreve a minha bebida preferida", message: "Hora do matcha 🍵" },
-      hire: { name: "Acesso root", hint: "Escreve uma palavra mágica com poderes de sudo", message: "sudo hire lucas → permissão concedida ✅" },
-      disco: { name: "Modo disco", hint: "Não te decides entre claro e escuro?", message: "Claro, escuro, claro, escuro… disco! 🪩" },
-      console: { name: "Programador curioso", hint: "Os programadores espreitam por baixo do capô", message: "Encontraste o segredo da consola. Outro dev por aqui 👀" },
-      trophy: { name: "Caçador de troféus", hint: "Os números grandes gostam de cliques", message: "Troféu brilhante 🏆 Miami 2022 foi uma boa semana." },
+      console: { name: "Programador curioso", hint: "Os programadores espreitam por baixo do capô. Abre a consola do browser (F12).", message: "Encontraste o segredo da consola. Outro dev por aqui 👀" },
+      konami: { name: "Gamer à antiga", hint: "Um cheat code de 1986 ainda funciona aqui. Começa com ↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respeito." },
+      matcha: { name: "Pausa para matcha", hint: "Funciono a chá verde, não a café. Escreve o nome dele em qualquer parte da página.", message: "Hora do matcha 🍵" },
+      hire: { name: "Acesso root", hint: "Os poderes de superutilizador resolvem tudo. Escreve as quatro letras que os dão.", message: "sudo hire lucas → permissão concedida ✅" },
+      trophy: { name: "Caçador de troféus", hint: "Miami 2022 deixou um número grande nesta página. Clica nele três vezes, rápido.", message: "Troféu brilhante 🏆 Miami 2022 foi uma boa semana." },
+      disco: { name: "Modo disco", hint: "Não te decides entre claro e escuro? Muda o tema 4 vezes em 3 segundos.", message: "Claro, escuro, claro, escuro… disco! 🪩" },
     },
   },
   fr: {
@@ -61,13 +79,18 @@ const STRINGS: Record<
     allFound: "Tu les as tous trouvés. Le sens du détail, ça se voit. Parlons-en !",
     reset: "Recommencer",
     close: "Fermer",
+    nextClue: "Prochain indice",
+    consoleIntro: "6 easter eggs sont cachés sur ce site, et chacun mène au suivant.\nIndice n° 1 : dis-moi bonjour. Tape lucas.hello()",
+    consoleFound: (name, n, total) => `🥚 ${name} (${n}/${total})`,
+    consoleAll: "🏆 Les 6 sont trouvés. Tu lis les indices comme un vrai dev. lucasmatiasanjo@gmail.com",
+    domHint: "Psst, développeur : la chasse commence dans la console.",
     eggs: {
-      konami: { name: "Gamer à l'ancienne", hint: "↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respect." },
-      matcha: { name: "Pause matcha", hint: "Tape ma boisson préférée", message: "L'heure du matcha 🍵" },
-      hire: { name: "Accès root", hint: "Tape un mot magique avec les pouvoirs de sudo", message: "sudo hire lucas → permission accordée ✅" },
-      disco: { name: "Mode disco", hint: "Tu hésites entre clair et sombre ?", message: "Clair, sombre, clair, sombre… disco ! 🪩" },
-      console: { name: "Dev curieux", hint: "Les devs regardent sous le capot", message: "Tu as trouvé le secret de la console. Un dev parmi nous 👀" },
-      trophy: { name: "Chasseur de trophées", hint: "Les grands chiffres aiment les clics", message: "Trophée brillant 🏆 Miami 2022, quelle semaine." },
+      console: { name: "Dev curieux", hint: "Les devs regardent sous le capot. Ouvre la console du navigateur (F12).", message: "Tu as trouvé le secret de la console. Un dev parmi nous 👀" },
+      konami: { name: "Gamer à l'ancienne", hint: "Un cheat code de 1986 marche encore ici. Il commence par ↑ ↑ ↓ ↓ …", message: "↑↑↓↓←→←→BA. Respect." },
+      matcha: { name: "Pause matcha", hint: "Je carbure au thé vert, pas au café. Tape son nom n'importe où sur la page.", message: "L'heure du matcha 🍵" },
+      hire: { name: "Accès root", hint: "Les pouvoirs de superutilisateur règlent tout. Tape les quatre lettres qui les donnent.", message: "sudo hire lucas → permission accordée ✅" },
+      trophy: { name: "Chasseur de trophées", hint: "Miami 2022 a laissé un grand chiffre sur cette page. Clique dessus trois fois, vite.", message: "Trophée brillant 🏆 Miami 2022, quelle semaine." },
+      disco: { name: "Mode disco", hint: "Tu hésites entre clair et sombre ? Change de thème 4 fois en 3 secondes.", message: "Clair, sombre, clair, sombre… disco ! 🪩" },
     },
   },
 };
@@ -93,6 +116,11 @@ function saveFound(found: EggId[]) {
   }
 }
 
+const nextEgg = (found: EggId[]) => EGGS.find((id) => !found.includes(id)) ?? null;
+
+const CONSOLE_TITLE = "background:#16a34a;color:#fff;padding:3px 8px;border-radius:6px;font-weight:600";
+const CONSOLE_CLUE = "color:#22c55e;font-weight:600";
+
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 
@@ -100,7 +128,7 @@ export function EasterEggs({ locale }: { locale: Locale }) {
   const s = STRINGS[locale] ?? STRINGS.en;
   const reduce = useReducedMotion();
   const [found, setFound] = useState<EggId[]>([]);
-  const [toast, setToast] = useState<EggId | null>(null);
+  const [toast, setToast] = useState<{ id: EggId; next: EggId | null; n: number } | null>(null);
   const [open, setOpen] = useState(false);
   const [effect, setEffect] = useState<{ kind: "confetti" | "matcha" | "disco"; key: number } | null>(null);
   const foundRef = useRef<EggId[]>([]);
@@ -114,14 +142,20 @@ export function EasterEggs({ locale }: { locale: Locale }) {
   const discover = useCallback(
     (id: EggId, fx: "confetti" | "matcha" | "disco" = "confetti") => {
       if (!reduce) setEffect({ kind: fx, key: Date.now() });
-      setToast(id);
-      if (foundRef.current.includes(id)) return;
-      const next = [...foundRef.current, id];
-      foundRef.current = next;
-      setFound(next);
-      saveFound(next);
+      const isNew = !foundRef.current.includes(id);
+      const list = isNew ? [...foundRef.current, id] : foundRef.current;
+      const upcoming = nextEgg(list);
+      setToast({ id, next: upcoming, n: Date.now() });
+      if (!isNew) return;
+      foundRef.current = list;
+      setFound(list);
+      saveFound(list);
+      // The trail continues in the console too.
+      console.log(`%c${s.consoleFound(s.eggs[id].name, list.length, EGGS.length)}`, CONSOLE_TITLE);
+      if (upcoming) console.log(`%c${s.nextClue}:%c ${s.eggs[upcoming].hint}`, CONSOLE_CLUE, "color:inherit");
+      else console.log(`%c${s.consoleAll}`, CONSOLE_CLUE);
     },
-    [reduce],
+    [reduce, s],
   );
 
   // Keyboard eggs: Konami code, and typing "matcha" or "hire" anywhere outside a form field.
@@ -166,7 +200,8 @@ export function EasterEggs({ locale }: { locale: Locale }) {
     return () => obs.disconnect();
   }, [discover]);
 
-  // Console: a message for developers who open DevTools, with a function to call.
+  // Console: where the trail starts. `lucas.hello()` is the first egg, `lucas.hint()` repeats
+  // the current clue and `lucas.eggs()` shows progress.
   useEffect(() => {
     const w = window as unknown as { lucas?: Record<string, unknown> };
     w.lucas = {
@@ -174,16 +209,33 @@ export function EasterEggs({ locale }: { locale: Locale }) {
         discover("console");
         return "👋 Thanks for looking under the hood. lucasmatiasanjo@gmail.com";
       },
+      hint: () => {
+        const n = nextEgg(foundRef.current);
+        return n ? `${s.nextClue}: ${s.eggs[n].hint}` : s.consoleAll;
+      },
+      eggs: () => {
+        console.table(
+          EGGS.map((id) => ({ egg: foundRef.current.includes(id) ? s.eggs[id].name : "???", found: foundRef.current.includes(id) })),
+        );
+        return s.counter(foundRef.current.length, EGGS.length);
+      },
     };
-    console.log(
-      "%c Hey, developer 👋 %c\nType lucas.hello() to find an easter egg.",
-      "background:#16a34a;color:#fff;padding:4px 8px;border-radius:6px;font-weight:600",
-      "color:inherit",
-    );
     return () => {
       delete w.lucas;
     };
-  }, [discover]);
+  }, [discover, s]);
+
+  // Greeting in the console once per page load, with the clue that fits the visitor's progress.
+  useEffect(() => {
+    const found = loadFound();
+    const n = nextEgg(found);
+    console.log("%c Hey, developer 👋 ", CONSOLE_TITLE);
+    if (!found.length) console.log(s.consoleIntro);
+    else if (n) console.log(`%c${s.nextClue}:%c ${s.eggs[n].hint}`, CONSOLE_CLUE, "color:inherit");
+    else console.log(`%c${s.consoleAll}`, CONSOLE_CLUE);
+    console.log("lucas.hint() · lucas.eggs()");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Trophy: clicking any element marked data-egg="trophy" three times quickly.
   useEffect(() => {
@@ -204,20 +256,24 @@ export function EasterEggs({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(null), 3200);
+    const id = setTimeout(() => setToast(null), toast.next ? 6500 : 4000);
     return () => clearTimeout(id);
   }, [toast]);
 
   const allFound = found.length === EGGS.length;
+  const upcoming = nextEgg(found);
 
   return (
     <>
       {effect && <Effect key={effect.key} kind={effect.kind} onDone={() => setEffect(null)} />}
+      {/* For anyone reading the DOM. */}
+      <div hidden aria-hidden data-easter-egg={s.domHint} />
 
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[80] flex justify-center px-4">
       <AnimatePresence>
         {toast && (
           <motion.div
+            key={toast.n}
             role="status"
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -225,8 +281,15 @@ export function EasterEggs({ locale }: { locale: Locale }) {
             className="pointer-events-auto w-full max-w-[380px] rounded-2xl border border-brand/40 bg-card/95 px-5 py-4 shadow-2xl backdrop-blur"
           >
             <p className="text-xs font-medium uppercase tracking-wider text-brand">{s.found}</p>
-            <p className="mt-1 text-sm font-semibold text-foreground">{s.eggs[toast].name}</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">{s.eggs[toast].message}</p>
+            <p className="mt-1 text-sm font-semibold text-foreground">{s.eggs[toast.id].name}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{s.eggs[toast.id].message}</p>
+            {toast.next ? (
+              <p className="mt-3 rounded-xl bg-brand/10 px-3 py-2 text-xs text-foreground">
+                <span className="font-semibold text-brand">{s.nextClue}:</span> {s.eggs[toast.next].hint}
+              </p>
+            ) : (
+              <p className="mt-3 text-xs text-brand">{s.allFound}</p>
+            )}
             <p className="mt-2 text-xs text-muted-foreground">{s.counter(found.length, EGGS.length)}</p>
           </motion.div>
         )}
@@ -261,7 +324,11 @@ export function EasterEggs({ locale }: { locale: Locale }) {
                           <span className={got ? "font-medium text-foreground" : "text-muted-foreground"}>
                             {got ? s.eggs[id].name : "???"}
                           </span>
-                          {!got && <span className="block text-xs text-muted-foreground/80">{s.eggs[id].hint}</span>}
+                          {id === upcoming && (
+                            <span className="block text-xs text-muted-foreground/80">
+                              {s.nextClue}: {s.eggs[id].hint}
+                            </span>
+                          )}
                         </span>
                       </li>
                     );
