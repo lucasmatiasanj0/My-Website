@@ -2,7 +2,7 @@
 
 My personal portfolio, with an AI assistant that answers questions about my work.
 
-**Live:** https://my-website-rho-two-34.vercel.app
+**Live:** https://lucasanjo.vercel.app
 
 ![Portfolio home page](docs/portfolio.jpg)
 
