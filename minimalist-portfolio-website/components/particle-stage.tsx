@@ -66,6 +66,11 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
     let raf = 0;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: -9999, y: -9999 };
+    // Click shockwaves: a ring that travels outward and pushes the dots it passes.
+    const shocks: { x: number; y: number; t0: number }[] = [];
+    const GRAVITY_R = 130;
+    const SHOCK_SPEED = 0.9; // px per ms
+    const SHOCK_LIFE = 900; // ms
 
     // Same seed on every build: rebuilding (resize, theme switch) lays the dots out
     // identically, so nothing reshuffles or twinkles.
@@ -257,7 +262,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
 
     const draw = () => {
       raf = requestAnimationFrame(draw);
-      if (!visible || !particles.length) return;
+      if (!visible || document.hidden || !particles.length) return;
 
       const p = clamp(progress.get());
       const r = clamp(reveal.get());
@@ -265,6 +270,19 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       ctx.clearRect(0, 0, width, height);
       if (p <= 0 && r <= 0) return;
       ctx.globalAlpha = p > 0 ? 1 : r;
+
+      const now = performance.now();
+      while (shocks.length && now - shocks[0].t0 > SHOCK_LIFE) shocks.shift();
+      const pointerIn = !reduceMotion && mouse.x > -9000;
+
+      // Soft glow under the cursor, in the theme's foreground colour.
+      if (pointerIn && p > 0.05) {
+        const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, GRAVITY_R);
+        g.addColorStop(0, `rgba(${fg[0]},${fg[1]},${fg[2]},0.10)`);
+        g.addColorStop(1, `rgba(${fg[0]},${fg[1]},${fg[2]},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(mouse.x - GRAVITY_R, mouse.y - GRAVITY_R, GRAVITY_R * 2, GRAVITY_R * 2);
+      }
 
       ctx.fillStyle = `rgb(${fg[0]},${fg[1]},${fg[2]})`;
       const span = 1 - 0.4;
@@ -284,17 +302,34 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
           ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
         }
 
-        const dx = x - mouse.x;
-        const dy = y - mouse.y;
-        const d2 = dx * dx + dy * dy;
-        if (!reduceMotion && d2 < 3600) {
-          const d = Math.sqrt(d2) || 1;
-          const f = (60 - d) / 60;
-          pt.ox += (dx / d) * f * 3;
-          pt.oy += (dy / d) * f * 3;
+        // Cursor gravity: dots near the pointer drift toward it, then spring back.
+        if (pointerIn) {
+          const dx = mouse.x - x;
+          const dy = mouse.y - y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < GRAVITY_R * GRAVITY_R && d2 > 4) {
+            const d = Math.sqrt(d2);
+            const f = (GRAVITY_R - d) / GRAVITY_R;
+            pt.ox += (dx / d) * f * f * 2.2;
+            pt.oy += (dy / d) * f * f * 2.2;
+          }
         }
-        pt.ox *= 0.88;
-        pt.oy *= 0.88;
+        // Shockwaves: push dots outward as the ring passes them.
+        for (const s of shocks) {
+          const age = now - s.t0;
+          const ring = age * SHOCK_SPEED;
+          const sx = x - s.x;
+          const sy = y - s.y;
+          const sd = Math.sqrt(sx * sx + sy * sy) || 1;
+          const band = Math.abs(sd - ring);
+          if (band < 36) {
+            const k = (1 - band / 36) * (1 - age / SHOCK_LIFE) * 10;
+            pt.ox += (sx / sd) * k;
+            pt.oy += (sy / sd) * k;
+          }
+        }
+        pt.ox *= 0.9;
+        pt.oy *= 0.9;
         x += pt.ox;
         y += pt.oy;
 
@@ -309,6 +344,15 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
     };
     const onLeave = () => {
       mouse.x = mouse.y = -9999;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (reduceMotion || !visible || clamp(progress.get()) <= 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      shocks.push({ x, y, t0: performance.now() });
+      if (shocks.length > 4) shocks.shift();
     };
 
     const im = new Image();
@@ -353,6 +397,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     raf = requestAnimationFrame(draw);
 
@@ -364,6 +409,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       window.clearTimeout(resizeTimer);
       mo.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [progress, reveal, photo, photoSrc, lead, text]);

@@ -7,6 +7,7 @@ import { Hackathons } from "@/components/hackathons";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
 import { ScrollProgress } from "@/components/scroll-progress";
+import { SectionParticles } from "@/components/section-particles";
 import { getTranslations } from "@/i18n";
 import { Locale } from "@/i18n/config";
 
@@ -27,6 +28,7 @@ export default async function Page({
         {t("common.skipToContent")}
       </a>
       <ScrollProgress />
+      <SectionParticles />
       <Header locale={locale} />
       <main id="main">
         <HeroStory locale={locale} />
