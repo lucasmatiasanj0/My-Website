@@ -28,6 +28,8 @@ const STRINGS: Record<
     subtitle: string;
     drop: string;
     hint: string;
+    aim: string;
+    random: string;
     landed: string;
     view: string;
     reducedMotion: string;
@@ -39,7 +41,9 @@ const STRINGS: Record<
     subtitle:
       "I built Plinko, a crash game and a fortune wheel at Sumcap. This one pays out in projects: drop a ball and see where it lands.",
     drop: "Drop a ball",
-    hint: "Or tap anywhere on the board to drop from there.",
+    hint: "Balls fall from the centre. Pick a project below, or tap its basket, to aim for it.",
+    aim: "Aim for",
+    random: "Random",
     landed: "Landed on",
     view: "View on GitHub",
     reducedMotion: "Reduced motion is on, so balls land instantly.",
@@ -58,7 +62,9 @@ const STRINGS: Record<
     subtitle:
       "Fiz um Plinko, um crash game e uma roda da sorte na Sumcap. Este paga em projetos: larga uma bola e vê onde cai.",
     drop: "Largar uma bola",
-    hint: "Ou toca em qualquer ponto do tabuleiro para a largar daí.",
+    hint: "As bolas caem do centro. Escolhe um projeto em baixo, ou toca no cesto, para apontares para ele.",
+    aim: "Apontar para",
+    random: "Aleatório",
     landed: "Caiu em",
     view: "Ver no GitHub",
     reducedMotion: "Tens o movimento reduzido ativo, por isso as bolas caem logo.",
@@ -77,7 +83,9 @@ const STRINGS: Record<
     subtitle:
       "J'ai créé un Plinko, un crash game et une roue de la fortune chez Sumcap. Celui-ci paie en projets : lâche une bille et regarde où elle tombe.",
     drop: "Lâcher une bille",
-    hint: "Ou touche le plateau pour la lâcher à cet endroit.",
+    hint: "Les billes tombent du centre. Choisis un projet ci-dessous, ou touche son panier, pour viser.",
+    aim: "Viser",
+    random: "Au hasard",
     landed: "Tombée sur",
     view: "Voir sur GitHub",
     reducedMotion: "Le mouvement réduit est activé, les billes tombent directement.",
@@ -93,13 +101,86 @@ const STRINGS: Record<
   },
 };
 
-const ROWS = 9;
-const GRAVITY = 0.16;
-const BOUNCE = 0.55;
-const MAX_BALLS = 12;
+/**
+ * Board geometry. A real Plinko triangle: row r has r + 3 pegs, one gap apart, and every
+ * row is offset by half a gap. After ROWS rows there are ROWS + 1 slots between the pegs
+ * of the last row, and each project basket covers SLOTS_PER_BUCKET of them, so the basket
+ * walls sit exactly under pegs of the last row.
+ */
+const SLOTS_PER_BUCKET = 2;
+const ROWS = BUCKETS.length * SLOTS_PER_BUCKET - 1; // 13 rows -> 14 slots -> 7 baskets
+const MAX_BOARD = 640;
+const MAX_BALLS = 14;
+/** Seconds for one hop from peg to peg. */
+const HOP = 0.16;
 
-type Ball = { x: number; y: number; vx: number; vy: number; r: number; done: boolean; hue: number };
-type Peg = { x: number; y: number; r: number; flash: number };
+type Ball = {
+  /** Horizontal position in gaps from the centre, at each contact: 0 at the first peg. */
+  path: number[];
+  slot: number;
+  t: number;
+  hue: number;
+  done: boolean;
+};
+
+type Geo = {
+  w: number;
+  h: number;
+  gap: number;
+  rowH: number;
+  cx: number;
+  top: number;
+  pegR: number;
+  ballR: number;
+  bucketTop: number;
+  bucketH: number;
+  vertical: boolean;
+};
+
+/** A path of left/right bounces that ends in `slot` (0 .. ROWS). */
+function pathTo(slot: number): number[] {
+  const moves = Array.from({ length: ROWS }, (_, i) => (i < slot ? 1 : -1));
+  for (let i = moves.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [moves[i], moves[j]] = [moves[j], moves[i]];
+  }
+  const path = [0];
+  for (const m of moves) path.push(path[path.length - 1] + m / 2);
+  return path;
+}
+
+/** Where a ball is `t` seconds after it was dropped. */
+function ballAt(ball: Ball, g: Geo): { x: number; y: number; contact: number } {
+  const contactY = (row: number) => g.top + row * g.rowH - g.pegR - g.ballR;
+  const fall = 0.32; // drop from the top onto the first peg
+  const startY = g.ballR + 4;
+  if (ball.t < fall) {
+    const k = ball.t / fall;
+    return { x: g.cx, y: startY + (contactY(0) - startY) * k * k, contact: -1 };
+  }
+  const tt = ball.t - fall;
+  const row = Math.floor(tt / HOP);
+  const k = (tt - row * HOP) / HOP;
+  if (row < ROWS) {
+    // A small arc from one peg to the next: up a little, then down onto the peg.
+    const x0 = g.cx + ball.path[row] * g.gap;
+    const x1 = g.cx + ball.path[row + 1] * g.gap;
+    const y0 = contactY(row);
+    const y1 = contactY(row + 1);
+    const lift = g.rowH * 0.45;
+    const y = y0 + (y1 - y0) * k - lift * 4 * k * (1 - k);
+    // Ease sideways so the ball leaves the peg quickly and settles onto the next one.
+    const kx = Math.sin((k * Math.PI) / 2);
+    return { x: x0 + (x1 - x0) * kx, y, contact: row };
+  }
+  // Last bounce: off the bottom row and down into the slot.
+  const lastX = g.cx + ball.path[ROWS] * g.gap;
+  const slotX = g.cx + (ball.slot - ROWS / 2) * g.gap;
+  const y0 = contactY(ROWS - 1) + g.rowH;
+  const k2 = Math.min(1, (tt - ROWS * HOP) / (HOP * 1.6));
+  const y1 = g.bucketTop + g.bucketH * 0.55;
+  return { x: lastX + (slotX - lastX) * Math.min(1, k2 * 2), y: y0 + (y1 - y0) * k2 * k2, contact: ROWS };
+}
 
 export function Plinko({ locale }: { locale: Locale }) {
   const s = STRINGS[locale] ?? STRINGS.en;
@@ -107,78 +188,61 @@ export function Plinko({ locale }: { locale: Locale }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ballsRef = useRef<Ball[]>([]);
-  const pegsRef = useRef<Peg[]>([]);
-  const sizeRef = useRef({ w: 0, h: 0 });
+  const geoRef = useRef<Geo | null>(null);
+  const flashRef = useRef<Map<string, number>>(new Map());
   const hitsRef = useRef<number[]>(BUCKETS.map(() => 0));
+  const [aim, setAim] = useState<number | null>(null);
+  const aimRef = useRef<number | null>(null);
   const [result, setResult] = useState<{ id: BucketId; n: number } | null>(null);
   const landCount = useRef(0);
+
+  useEffect(() => {
+    aimRef.current = aim;
+  }, [aim]);
 
   const layout = useCallback(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
     const w = wrap.clientWidth;
-    const h = Math.round(Math.min(Math.max(w * 0.8, 340), 520));
+    const board = Math.min(w, MAX_BOARD);
+    // The last row has ROWS + 2 pegs: leave half a gap of margin on each side.
+    const gap = board / (ROWS + 2);
+    const rowH = gap * 0.82;
+    const vertical = gap * SLOTS_PER_BUCKET < 74;
+    const bucketH = vertical ? Math.max(84, gap * 4.2) : 56;
+    const top = Math.max(26, gap * 0.9);
+    const pegR = Math.max(2, gap * 0.11);
+    const ballR = Math.max(3.5, gap * 0.22);
+    const bucketTop = top + (ROWS - 1) * rowH + gap * 0.55;
+    const h = Math.round(bucketTop + bucketH + 4);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     canvas.style.height = `${h}px`;
     canvas.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sizeRef.current = { w, h };
-
-    // Triangle of pegs, widening towards the buckets.
-    const pegs: Peg[] = [];
-    const top = 46;
-    const bucketH = 54;
-    const gapY = (h - top - bucketH - 26) / (ROWS - 1);
-    const gapX = w / (BUCKETS.length + 2);
-    const pegR = Math.max(3, Math.min(5, w / 140));
-    for (let row = 0; row < ROWS; row++) {
-      // Widens by one peg per row up to buckets + 2, then alternates so rows stay staggered.
-      const maxCols = BUCKETS.length + 2;
-      const cols = row + 3 <= maxCols ? row + 3 : maxCols - ((row + 3 - maxCols) % 2);
-      const rowW = (cols - 1) * gapX;
-      for (let c = 0; c < cols; c++) {
-        const x = w / 2 - rowW / 2 + c * gapX;
-        if (x < 8 || x > w - 8) continue;
-        pegs.push({ x, y: top + row * gapY, r: pegR, flash: 0 });
-      }
-    }
-    pegsRef.current = pegs;
+    geoRef.current = { w, h, gap, rowH, cx: w / 2, top, pegR, ballR, bucketTop, bucketH, vertical };
   }, []);
 
-  const land = useCallback((x: number) => {
-    const { w } = sizeRef.current;
-    const i = Math.min(BUCKETS.length - 1, Math.max(0, Math.floor((x / w) * BUCKETS.length)));
+  const land = useCallback((slot: number) => {
+    const i = Math.min(BUCKETS.length - 1, Math.floor(slot / SLOTS_PER_BUCKET));
     hitsRef.current[i] = 1;
     landCount.current += 1;
     setResult({ id: BUCKETS[i].id, n: landCount.current });
   }, []);
 
+  /** Drop a ball from the centre. With a target basket it lands there; otherwise any basket, evenly. */
   const drop = useCallback(
-    (atX?: number) => {
-      const { w } = sizeRef.current;
-      if (!w) return;
-      const x = atX ?? w / 2 + (Math.random() - 0.5) * w * 0.12;
+    (target?: number | null) => {
+      const bucket = target ?? aimRef.current ?? Math.floor(Math.random() * BUCKETS.length);
+      const slot = bucket * SLOTS_PER_BUCKET + Math.floor(Math.random() * SLOTS_PER_BUCKET);
       if (reduce) {
-        // No animation: pick the bucket with a quick simulated walk.
-        let pos = x;
-        for (let row = 0; row < ROWS; row++) pos += (Math.random() < 0.5 ? -1 : 1) * (w / (BUCKETS.length + 2)) * 0.5;
-        land(Math.min(w - 1, Math.max(0, pos)));
+        land(slot);
         return;
       }
-      const balls = ballsRef.current.filter((b) => !b.done);
+      const balls = ballsRef.current;
       if (balls.length >= MAX_BALLS) balls.shift();
-      balls.push({
-        x: Math.min(w - 12, Math.max(12, x)),
-        y: 14,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: 0,
-        r: Math.max(5, Math.min(8, w / 85)),
-        done: false,
-        hue: 130 + Math.random() * 40,
-      });
-      ballsRef.current = balls;
+      balls.push({ path: pathTo(slot), slot, t: 0, hue: 130 + Math.random() * 40, done: false });
     },
     [land, reduce],
   );
@@ -195,99 +259,141 @@ export function Plinko({ locale }: { locale: Locale }) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     let raf = 0;
+    let last = performance.now();
 
-    const frame = () => {
-      const { w, h } = sizeRef.current;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const g = geoRef.current;
+      if (!g) return;
       const dark = document.documentElement.classList.contains("dark");
       const css = getComputedStyle(document.documentElement);
-      const brand = `hsl(${css.getPropertyValue("--brand").trim() || "142 71% 45%"})`;
-      const ink = dark ? "rgba(255,255,255,0.75)" : "rgba(0,0,0,0.65)";
-      const faint = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
-      const bucketH = 54;
-      const bucketTop = h - bucketH;
-      const bw = w / BUCKETS.length;
+      const brandHsl = css.getPropertyValue("--brand").trim() || "142 71% 45%";
+      const brand = `hsl(${brandHsl})`;
+      const ink = dark ? "rgba(255,255,255,0.8)" : "rgba(0,0,0,0.7)";
+      const faint = dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
+      const wall = dark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.14)";
+      const { gap, rowH, cx, top, pegR, ballR, bucketTop, bucketH } = g;
 
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, g.w, g.h);
 
-      // Buckets
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = `500 ${w < 480 ? 9 : 11}px var(--font-geist), system-ui, sans-serif`;
+      // Baskets: each spans SLOTS_PER_BUCKET slots, walls lined up under the last row of pegs.
+      const left = cx - ((ROWS + 1) / 2) * gap;
+      const bw = gap * SLOTS_PER_BUCKET;
+      const aimed = aimRef.current;
       BUCKETS.forEach((b, i) => {
+        const x = left + i * bw;
         const glow = hitsRef.current[i];
         ctx.fillStyle = glow > 0 ? brand : faint;
-        ctx.globalAlpha = glow > 0 ? 0.25 + glow * 0.55 : 1;
+        ctx.globalAlpha = glow > 0 ? 0.2 + glow * 0.5 : 1;
         ctx.beginPath();
-        ctx.roundRect(i * bw + 3, bucketTop, bw - 6, bucketH - 4, 10);
+        ctx.roundRect(x + 2, bucketTop, bw - 4, bucketH, [4, 4, 10, 10]);
         ctx.fill();
         ctx.globalAlpha = 1;
-        ctx.fillStyle = ink;
-        const words = b.label.split(" ");
-        if (words.length > 1 && w < 640) {
-          ctx.fillText(words[0], i * bw + bw / 2, bucketTop + bucketH / 2 - 8);
-          ctx.fillText(words.slice(1).join(" "), i * bw + bw / 2, bucketTop + bucketH / 2 + 6);
-        } else {
-          ctx.fillText(b.label, i * bw + bw / 2, bucketTop + bucketH / 2 - 2);
+        if (aimed === i) {
+          ctx.strokeStyle = brand;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x + 2.75, bucketTop + 0.75, bw - 5.5, bucketH - 1.5, [4, 4, 10, 10]);
+          ctx.stroke();
         }
-        hitsRef.current[i] = Math.max(0, glow - 0.012);
+        hitsRef.current[i] = Math.max(0, glow - dt * 0.8);
+
+        ctx.fillStyle = aimed === i || glow > 0.3 ? (dark ? "#fff" : "#000") : ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (g.vertical) {
+          ctx.save();
+          ctx.translate(x + bw / 2, bucketTop + bucketH / 2 + 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.font = `600 ${Math.max(9, Math.min(11, bw * 0.3))}px var(--font-geist), system-ui, sans-serif`;
+          ctx.fillText(b.label, 0, 0, bucketH - 12);
+          ctx.restore();
+        } else {
+          ctx.font = `600 ${bw > 96 ? 12 : 11}px var(--font-geist), system-ui, sans-serif`;
+          const words = b.label.split(" ");
+          if (words.length > 1 && ctx.measureText(b.label).width > bw - 10) {
+            ctx.fillText(words[0], x + bw / 2, bucketTop + bucketH / 2 - 7);
+            ctx.fillText(words.slice(1).join(" "), x + bw / 2, bucketTop + bucketH / 2 + 8);
+          } else {
+            ctx.fillText(b.label, x + bw / 2, bucketTop + bucketH / 2, bw - 8);
+          }
+        }
       });
+      // Basket walls, continuing the peg columns of the last row.
+      ctx.strokeStyle = wall;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= BUCKETS.length; i++) {
+        const x = Math.round(left + i * bw) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, bucketTop - gap * 0.25);
+        ctx.lineTo(x, bucketTop + bucketH * 0.45);
+        ctx.stroke();
+      }
 
       // Pegs
-      for (const p of pegsRef.current) {
-        ctx.fillStyle = p.flash > 0 ? brand : ink;
-        ctx.globalAlpha = p.flash > 0 ? 1 : 0.45;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r + p.flash * 2, 0, Math.PI * 2);
-        ctx.fill();
-        p.flash = Math.max(0, p.flash - 0.06);
+      const flash = flashRef.current;
+      for (let row = 0; row < ROWS; row++) {
+        const n = row + 3;
+        for (let c = 0; c < n; c++) {
+          const off = c - (n - 1) / 2;
+          const key = `${row}:${off}`;
+          const f = flash.get(key) ?? 0;
+          ctx.fillStyle = f > 0 ? brand : ink;
+          ctx.globalAlpha = f > 0 ? 0.6 + f * 0.4 : 0.5;
+          ctx.beginPath();
+          ctx.arc(cx + off * gap, top + row * rowH, pegR + f * pegR * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+          if (f > 0) flash.set(key, Math.max(0, f - dt * 3.5));
+        }
       }
       ctx.globalAlpha = 1;
 
       // Balls
       for (const b of ballsRef.current) {
-        if (b.done) continue;
-        b.vy += GRAVITY;
-        b.x += b.vx;
-        b.y += b.vy;
-        for (const p of pegsRef.current) {
-          const dx = b.x - p.x;
-          const dy = b.y - p.y;
-          const min = b.r + p.r;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < min * min && d2 > 0) {
-            const d = Math.sqrt(d2);
-            const nx = dx / d;
-            const ny = dy / d;
-            b.x = p.x + nx * min;
-            b.y = p.y + ny * min;
-            const dot = b.vx * nx + b.vy * ny;
-            b.vx = (b.vx - 2 * dot * nx) * BOUNCE + (Math.random() - 0.5) * 0.5;
-            b.vy = (b.vy - 2 * dot * ny) * BOUNCE;
-            p.flash = 1;
-          }
+        const prev = ballAt(b, g).contact;
+        b.t += dt;
+        const pos = ballAt(b, g);
+        if (pos.contact !== prev && pos.contact >= 0 && pos.contact < ROWS) {
+          flash.set(`${pos.contact}:${b.path[pos.contact]}`, 1);
         }
-        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * BOUNCE; }
-        if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx) * BOUNCE; }
-        if (b.y > bucketTop + 10) {
+        if (pos.contact === ROWS && pos.y >= bucketTop + bucketH * 0.55 - 0.5 && !b.done) {
           b.done = true;
-          land(b.x);
-          continue;
+          land(b.slot);
         }
-        ctx.fillStyle = `hsl(${b.hue} 75% ${dark ? 60 : 42}%)`;
+        ctx.globalAlpha = b.done ? 0 : 1;
+        ctx.fillStyle = `hsl(${b.hue} 75% ${dark ? 62 : 40}%)`;
+        ctx.shadowColor = `hsl(${b.hue} 80% 55% / 0.6)`;
+        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.arc(pos.x, pos.y, ballR, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
+      ctx.globalAlpha = 1;
       ballsRef.current = ballsRef.current.filter((b) => !b.done);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [land]);
 
+  // Tapping a basket aims at it and drops a ball there.
   const onBoard = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const g = geoRef.current;
+    if (!g) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    drop(e.clientX - rect.left);
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const left = g.cx - ((ROWS + 1) / 2) * g.gap;
+    const i = Math.floor((x - left) / (g.gap * SLOTS_PER_BUCKET));
+    if (y >= g.bucketTop - g.gap && i >= 0 && i < BUCKETS.length) {
+      setAim(i);
+      aimRef.current = i;
+      drop(i);
+    } else {
+      drop();
+    }
   };
 
   const bucket = result ? BUCKETS.find((b) => b.id === result.id)! : null;
@@ -310,6 +416,30 @@ export function Plinko({ locale }: { locale: Locale }) {
               className="block w-full cursor-pointer touch-manipulation select-none"
             />
           </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={s.aim}>
+            <span className="mr-1 text-xs font-medium text-muted-foreground">{s.aim}</span>
+            {[null, ...BUCKETS.map((_, i) => i)].map((i) => {
+              const active = aim === i;
+              return (
+                <button
+                  key={i ?? "random"}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setAim(i)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    active
+                      ? "border-brand bg-brand/15 text-foreground"
+                      : "border-border text-muted-foreground hover:border-brand/50 hover:text-foreground"
+                  }`}
+                >
+                  {i === null ? s.random : BUCKETS[i].label}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
@@ -318,7 +448,9 @@ export function Plinko({ locale }: { locale: Locale }) {
             >
               {s.drop}
             </button>
-            <p className="text-xs text-muted-foreground">{reduce ? s.reducedMotion : s.hint}</p>
+            <p className="text-xs text-muted-foreground sm:max-w-[60%] sm:text-right">
+              {reduce ? s.reducedMotion : s.hint}
+            </p>
           </div>
         </div>
 
