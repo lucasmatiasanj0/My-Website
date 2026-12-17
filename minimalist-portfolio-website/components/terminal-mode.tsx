@@ -35,7 +35,11 @@ interface Strings {
   noSuchFile: (f: string) => string;
   openUsage: string;
   opening: (what: string) => string;
-  contact: string[];
+  cdNoDir: (d: string) => string;
+  cdNotDir: (d: string) => string;
+  cdSection: (s: string) => string;
+  contactDir: string[];
+  sectionLs: string;
   theme: (mode: string) => string;
   hire: string[];
   sudo: string;
@@ -51,11 +55,14 @@ const STRINGS: Record<Locale, Strings> = {
     help: [
       ["help", "show this list"],
       ["whoami", "who is Lucas"],
-      ["ls", "list sections and projects"],
+      ["ls", "list what's in this folder"],
+      ["cd <folder>", "go to a section of the page, or into projects"],
+      ["cd ..", "go back up"],
+      ["pwd", "where am I"],
       ["cat cv", "short CV"],
       ["cat <project>", "read about a project"],
       ["open <github|linkedin|cv|portfolio>", "open a link"],
-      ["contact", "how to reach me"],
+      ["cd contact", "how to reach me"],
       ["theme", "toggle light / dark"],
       ["clear", "clear the screen"],
       ["sudo hire lucas", "try it 😉"],
@@ -65,7 +72,7 @@ const STRINGS: Record<Locale, Strings> = {
       "Backend-heavy TypeScript, plus AI features: RAG, text-to-SQL and agents.",
       "MSc in Software Engineering and Information Systems, University of Coimbra.",
     ],
-    ls: { sections: "sections:", projects: "files:" },
+    ls: { sections: "folders:", projects: "files:" },
     cv: [
       "EXPERIENCE",
       "  2024–2026  Sumcap (pett.ai): TypeScript services, concurrent transactions, Redis, Google Cloud",
@@ -88,7 +95,11 @@ const STRINGS: Record<Locale, Strings> = {
     noSuchFile: (f) => `cat: ${f}: no such file. Try ls.`,
     openUsage: "usage: open <github|linkedin|cv|portfolio>",
     opening: (w) => `opening ${w}…`,
-    contact: [`email: ${EMAIL}`, "Scrolling to the contact form…"],
+    cdNoDir: (d) => `cd: ${d}: no such directory. Try ls.`,
+    cdNotDir: (d) => `cd: ${d}: not a directory. Try cat ${d}.`,
+    cdSection: (sec) => `→ taking you to ${sec}…`,
+    contactDir: [`email: ${EMAIL}`, "Taking you to the contact form…"],
+    sectionLs: "This folder is a section of the page. cd .. to go back.",
     theme: (m) => `theme set to ${m}`,
     hire: ["[sudo] password for recruiter: ********", "✔ permission granted", "🎉 Great choice. Let's talk: " + EMAIL],
     sudo: "sudo: only one thing is allowed here… try `sudo hire lucas`",
@@ -102,11 +113,14 @@ const STRINGS: Record<Locale, Strings> = {
     help: [
       ["help", "mostra esta lista"],
       ["whoami", "quem é o Lucas"],
-      ["ls", "lista secções e ficheiros"],
+      ["ls", "lista o que há nesta pasta"],
+      ["cd <pasta>", "vai para uma secção da página, ou para projects"],
+      ["cd ..", "volta para cima"],
+      ["pwd", "onde estou"],
       ["cat cv", "CV resumido"],
       ["cat <projeto>", "lê sobre um projeto"],
       ["open <github|linkedin|cv|portfolio>", "abre uma ligação"],
-      ["contact", "como falar comigo"],
+      ["cd contact", "como falar comigo"],
       ["theme", "alterna claro / escuro"],
       ["clear", "limpa o ecrã"],
       ["sudo hire lucas", "experimenta 😉"],
@@ -116,7 +130,7 @@ const STRINGS: Record<Locale, Strings> = {
       "Backend em TypeScript e funcionalidades de IA: RAG, text-to-SQL e agentes.",
       "Mestrado em Engenharia de Software e Sistemas de Informação, Universidade de Coimbra.",
     ],
-    ls: { sections: "secções:", projects: "ficheiros:" },
+    ls: { sections: "pastas:", projects: "ficheiros:" },
     cv: [
       "EXPERIÊNCIA",
       "  2024–2026  Sumcap (pett.ai): serviços em TypeScript, transações concorrentes, Redis, Google Cloud",
@@ -139,7 +153,11 @@ const STRINGS: Record<Locale, Strings> = {
     noSuchFile: (f) => `cat: ${f}: ficheiro não encontrado. Experimenta ls.`,
     openUsage: "uso: open <github|linkedin|cv|portfolio>",
     opening: (w) => `a abrir ${w}…`,
-    contact: [`email: ${EMAIL}`, "A ir para o formulário de contacto…"],
+    cdNoDir: (d) => `cd: ${d}: pasta não encontrada. Experimenta ls.`,
+    cdNotDir: (d) => `cd: ${d}: não é uma pasta. Experimenta cat ${d}.`,
+    cdSection: (sec) => `→ a levar-te para ${sec}…`,
+    contactDir: [`email: ${EMAIL}`, "A levar-te para o formulário de contacto…"],
+    sectionLs: "Esta pasta é uma secção da página. cd .. para voltar.",
     theme: (m) => `tema alterado para ${m}`,
     hire: ["[sudo] palavra-passe do recrutador: ********", "✔ permissão concedida", "🎉 Ótima escolha. Vamos falar: " + EMAIL],
     sudo: "sudo: só uma coisa é permitida aqui… experimenta `sudo hire lucas`",
@@ -153,11 +171,14 @@ const STRINGS: Record<Locale, Strings> = {
     help: [
       ["help", "affiche cette liste"],
       ["whoami", "qui est Lucas"],
-      ["ls", "liste les sections et fichiers"],
+      ["ls", "liste le contenu de ce dossier"],
+      ["cd <dossier>", "aller à une section de la page, ou dans projects"],
+      ["cd ..", "remonter"],
+      ["pwd", "où suis-je"],
       ["cat cv", "CV résumé"],
       ["cat <projet>", "lire sur un projet"],
       ["open <github|linkedin|cv|portfolio>", "ouvrir un lien"],
-      ["contact", "comment me joindre"],
+      ["cd contact", "comment me joindre"],
       ["theme", "basculer clair / sombre"],
       ["clear", "effacer l'écran"],
       ["sudo hire lucas", "essaie 😉"],
@@ -167,7 +188,7 @@ const STRINGS: Record<Locale, Strings> = {
       "Backend TypeScript et fonctionnalités IA : RAG, text-to-SQL et agents.",
       "Master en génie logiciel et systèmes d'information, Université de Coimbra.",
     ],
-    ls: { sections: "sections :", projects: "fichiers :" },
+    ls: { sections: "dossiers :", projects: "fichiers :" },
     cv: [
       "EXPÉRIENCE",
       "  2024–2026  Sumcap (pett.ai) : services TypeScript, transactions concurrentes, Redis, Google Cloud",
@@ -190,7 +211,11 @@ const STRINGS: Record<Locale, Strings> = {
     noSuchFile: (f) => `cat : ${f} : fichier introuvable. Essaie ls.`,
     openUsage: "usage : open <github|linkedin|cv|portfolio>",
     opening: (w) => `ouverture de ${w}…`,
-    contact: [`email : ${EMAIL}`, "Direction le formulaire de contact…"],
+    cdNoDir: (d) => `cd : ${d} : dossier introuvable. Essaie ls.`,
+    cdNotDir: (d) => `cd : ${d} : n'est pas un dossier. Essaie cat ${d}.`,
+    cdSection: (sec) => `→ direction ${sec}…`,
+    contactDir: [`email : ${EMAIL}`, "Direction le formulaire de contact…"],
+    sectionLs: "Ce dossier est une section de la page. cd .. pour revenir.",
     theme: (m) => `thème : ${m}`,
     hire: ["[sudo] mot de passe du recruteur : ********", "✔ permission accordée", "🎉 Excellent choix. Parlons-en : " + EMAIL],
     sudo: "sudo : une seule chose est autorisée ici… essaie `sudo hire lucas`",
@@ -200,9 +225,25 @@ const STRINGS: Record<Locale, Strings> = {
 };
 
 const SECTIONS = ["about", "skills", "experience", "hackathons", "contact"];
-const COMMANDS = ["help", "whoami", "ls", "cat", "open", "contact", "theme", "clear", "sudo", "exit"];
+/** `contact` used to be its own command; it is now `cd contact`, like every other section. */
+const COMMANDS = ["help", "whoami", "ls", "cd", "pwd", "cat", "open", "theme", "clear", "sudo", "exit"];
+/** Folders: home holds the page sections plus projects/. */
+const DIRS = [...SECTIONS, "projects"];
 
-type Line = { kind: "in" | "out" | "ok" | "err"; text: string };
+/** Resolve a cd path against the current folder. Returns the folder ("" is home) or null. */
+function resolveDir(cwd: string, target: string): string | null {
+  const parts = target.startsWith("~") || target.startsWith("/") ? [] : cwd ? [cwd] : [];
+  for (const seg of target.replace(/^~\/?|^\//, "").split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  if (parts.length === 0) return "";
+  if (parts.length === 1 && DIRS.includes(parts[0])) return parts[0];
+  return null;
+}
+
+type Line = { kind: "in" | "out" | "ok" | "err"; text: string; cwd?: string };
 
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
@@ -212,6 +253,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [cwd, setCwd] = useState("");
   const [lines, setLines] = useState<Line[]>([{ kind: "ok", text: s.welcome }]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
@@ -252,7 +294,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
 
   const run = (raw: string) => {
     const cmdLine = raw.trim();
-    const out: Line[] = [{ kind: "in", text: cmdLine }];
+    const out: Line[] = [{ kind: "in", text: cmdLine, cwd }];
     const [cmd = "", ...args] = cmdLine.split(/\s+/);
     const arg = args.join(" ").toLowerCase();
     const say = (text: string, kind: Line["kind"] = "out") => out.push({ kind, text });
@@ -268,16 +310,50 @@ export function TerminalMode({ locale }: { locale: Locale }) {
       case "whoami":
         s.whoami.forEach((l) => say(l));
         break;
-      case "ls":
-        say(`${s.ls.sections}  ${SECTIONS.join("  ")}`);
-        say(`${s.ls.projects}  cv  ${PROJECT_IDS.join("  ")}`);
+      case "ls": {
+        const dir = arg ? resolveDir(cwd, arg) : cwd;
+        if (dir === null) say(s.cdNoDir(arg), "err");
+        else if (dir === "") {
+          say(`${s.ls.sections}  ${DIRS.map((d) => `${d}/`).join("  ")}`);
+          say(`${s.ls.projects}  cv`);
+        } else if (dir === "projects") say(PROJECT_IDS.join("  "));
+        else say(s.sectionLs);
         break;
-      case "cat":
+      }
+      case "pwd":
+        say(`/home/lucas${cwd ? `/${cwd}` : ""}`);
+        break;
+      case "cd": {
+        const target = arg || "~";
+        const dir = resolveDir(cwd, target);
+        const file = target.replace(/^(\.\/|~\/)/, "").replace(/^projects\//, "");
+        if (dir === null) {
+          const isFile = file === "cv" || (PROJECT_IDS as string[]).includes(file);
+          say(isFile ? s.cdNotDir(target) : s.cdNoDir(target), "err");
+          break;
+        }
+        setCwd(dir);
+        if ((SECTIONS as string[]).includes(dir)) {
+          // A section folder: take the visitor there on the page.
+          if (dir === "contact") s.contactDir.forEach((l, i) => say(l, i === 0 ? "ok" : "out"));
+          else say(s.cdSection(dir), "ok");
+          setTimeout(() => {
+            closeTerminal();
+            document.getElementById(dir)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+          }, 700);
+        }
+        break;
+      }
+      case "cat": {
+        // Files are cv (home) and the projects; accept them from anywhere, with or without a path.
+        const name = arg.replace(/^(\.\.\/|~\/|\.\/)+/, "").replace(/^projects\//, "");
         if (!arg) say(s.catUsage, "err");
-        else if (arg === "cv") s.cv.forEach((l) => say(l));
-        else if ((PROJECT_IDS as string[]).includes(arg)) s.projects[arg as ProjectId].forEach((l) => say(l));
+        else if (name === "cv") s.cv.forEach((l) => say(l));
+        else if ((PROJECT_IDS as string[]).includes(name)) s.projects[name as ProjectId].forEach((l) => say(l));
+        else if (DIRS.includes(name)) say(`cat: ${name}: is a directory`, "err");
         else say(s.noSuchFile(arg), "err");
         break;
+      }
       case "open": {
         if (!(arg in LINKS)) {
           say(s.openUsage, "err");
@@ -288,13 +364,6 @@ export function TerminalMode({ locale }: { locale: Locale }) {
         window.open(LINKS[target], "_blank", "noopener,noreferrer");
         break;
       }
-      case "contact":
-        s.contact.forEach((l, i) => say(l, i === 0 ? "ok" : "out"));
-        setTimeout(() => {
-          closeTerminal();
-          document.getElementById("contact")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-        }, 700);
-        break;
       case "theme": {
         const next = resolvedTheme === "dark" ? "light" : "dark";
         setTheme(next);
@@ -314,7 +383,9 @@ export function TerminalMode({ locale }: { locale: Locale }) {
         closeTerminal();
         return;
       default:
-        say(s.notFound(cmd), "err");
+        // Typing a folder's name on its own (the old `contact` command, say) means cd into it.
+        if (DIRS.includes(cmd.toLowerCase())) say(`${s.notFound(cmd)} → cd ${cmd.toLowerCase()}`, "err");
+        else say(s.notFound(cmd), "err");
     }
     setLines((prev) => [...prev, ...out]);
   };
@@ -322,7 +393,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
   const complete = () => {
     const parts = input.trimStart().split(/\s+/);
     const showOptions = (opts: string[]) =>
-      setLines((p) => [...p, { kind: "in", text: input }, { kind: "out", text: opts.join("  ") }]);
+      setLines((p) => [...p, { kind: "in", text: input, cwd }, { kind: "out", text: opts.join("  ") }]);
     if (parts.length === 1) {
       const match = COMMANDS.filter((c) => c.startsWith(parts[0].toLowerCase()));
       if (match.length === 1) setInput(match[0] + " ");
@@ -331,7 +402,17 @@ export function TerminalMode({ locale }: { locale: Locale }) {
     }
     const head = parts[0].toLowerCase();
     const pool =
-      head === "cat" ? ["cv", ...PROJECT_IDS] : head === "open" ? Object.keys(LINKS) : head === "sudo" ? ["hire lucas"] : [];
+      head === "cat"
+        ? ["cv", ...PROJECT_IDS]
+        : head === "open"
+          ? Object.keys(LINKS)
+          : head === "sudo"
+            ? ["hire lucas"]
+            : head === "cd" || head === "ls"
+              ? cwd
+                ? ["..", "~"]
+                : DIRS
+              : [];
     const last = parts.slice(1).join(" ").toLowerCase();
     const match = pool.filter((p) => p.startsWith(last));
     if (match.length === 1) setInput(`${head} ${match[0]}`);
@@ -408,7 +489,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
               <button type="button" onClick={closeTerminal} aria-label={s.close} className="h-3 w-3 rounded-full bg-red-500/90 hover:bg-red-400" />
               <span className="h-3 w-3 rounded-full bg-yellow-500/90" aria-hidden />
               <span className="h-3 w-3 rounded-full bg-green-500/90" aria-hidden />
-              <span className="ml-3 text-xs text-zinc-400">{s.title}</span>
+              <span className="ml-3 text-xs text-zinc-400">{s.title}{cwd ? `/${cwd}` : ""}</span>
               <span className="ml-auto text-[11px] text-zinc-500">esc</span>
             </div>
 
@@ -418,7 +499,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
                   {l.kind === "in" ? (
                     <>
                       <span className="text-emerald-400">lucas@portfolio</span>
-                      <span className="text-zinc-500">:~$ </span>
+                      <span className="text-zinc-500">:{l.cwd ? `~/${l.cwd}` : "~"}$ </span>
                       {l.text}
                     </>
                   ) : (
@@ -428,7 +509,7 @@ export function TerminalMode({ locale }: { locale: Locale }) {
               ))}
               <div className="flex items-center leading-relaxed">
                 <span className="text-emerald-400">lucas@portfolio</span>
-                <span className="text-zinc-500">:~$&nbsp;</span>
+                <span className="text-zinc-500">:{cwd ? `~/${cwd}` : "~"}$&nbsp;</span>
                 <input
                   ref={inputRef}
                   value={input}
