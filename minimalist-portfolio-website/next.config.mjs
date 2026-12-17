@@ -42,7 +42,15 @@ const nextConfig = {
     '/api/chat': ['./data/about_me.md'],
   },
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }]
+    return [
+      { source: '/(.*)', headers: securityHeaders },
+      // The fix-the-bug worker runs visitor code, so it may evaluate code but can't
+      // load scripts or reach the network. This overrides the site-wide policy for this file only.
+      {
+        source: '/bug-runner.js',
+        headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'unsafe-eval'" }],
+      },
+    ]
   },
 }
 
