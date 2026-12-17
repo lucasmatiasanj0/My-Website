@@ -159,6 +159,7 @@ export function HeroStory({ locale }: { locale: Locale }) {
           photoSrc="/profile-dots.png"
           lead={lead}
           text={t("essence.title")}
+          referenceText={getTranslations("en").t("essence.title")}
         />
 
         {/* Step 1: intro. Words dissolve, "Lucas" travels to the centre. */}
@@ -222,13 +223,13 @@ export function HeroStory({ locale }: { locale: Locale }) {
         {/* Step 2: essence */}
         <motion.div
           style={{ opacity: essenceOpacity, y: essenceY, pointerEvents: essenceEvents }}
-          className="absolute inset-x-0 bottom-0 top-[40%] mx-auto flex max-w-4xl flex-col justify-between px-6 pb-10 sm:pb-14"
+          className="absolute inset-x-0 top-[40%] mx-auto flex max-w-4xl flex-col px-6"
         >
           <p className="mx-auto max-w-xl text-balance text-center text-base leading-relaxed text-muted-foreground sm:text-lg">
             {t("essence.subtitle")}
           </p>
 
-          <dl className="divide-y divide-border border-y border-border">
+          <dl className="mt-10 divide-y divide-border border-y border-border sm:mt-14">
             {pillars.map((pillar) => (
               <div
                 key={pillar.title}

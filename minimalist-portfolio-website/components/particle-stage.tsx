@@ -31,11 +31,16 @@ interface ParticleStageProps {
   /** The word the dots start as. Without it they fall from above the fold. */
   lead: { text: string; size: number } | null;
   text: string;
+  /** The English title. Every language is drawn at most as wide as this, with the same
+   * dot grid, so the title looks the same whatever the language. */
+  referenceText?: string;
 }
 
 // A little extra contrast so features separate cleanly at small dot sizes.
 // Dark theme: tone the portrait down so it isn't glaring against the page.
 const DARK_PHOTO_GAIN = 0.62;
+/** Roughly how many dots draw the portrait. */
+const PHOTO_DOTS = 14000;
 const boost = (v: number) => Math.min(255, Math.max(0, (v - 128) * 1.3 + 128));
 
 function parseRgb(color: string): [number, number, number] {
@@ -47,7 +52,7 @@ function parseRgb(color: string): [number, number, number] {
  * Scroll-driven canvas: pixel dots start above the viewport and, as the
  * morph progress rises, fall and settle into the lettering of `text`.
  */
-export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }: ParticleStageProps) {
+export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text, referenceText }: ParticleStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -97,23 +102,31 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       fg = parseRgb(getComputedStyle(canvas).color);
 
       const compact = width < 640;
-      const words = text.split(" ");
-      const lines =
-        compact && words.length > 1
+      const splitLines = (t: string) => {
+        const words = t.split(" ");
+        return compact && words.length > 1
           ? [
               words.slice(0, Math.ceil(words.length / 2)).join(" "),
               words.slice(Math.ceil(words.length / 2)).join(" "),
             ]
-          : [text];
+          : [t];
+      };
+      const lines = splitLines(text);
       const family = getComputedStyle(document.body).fontFamily;
       const tc = document.createElement("canvas");
       tc.width = Math.round(width);
       tc.height = Math.round(height);
       const tctx = tc.getContext("2d", { willReadFrequently: true })!;
-      let fontSize = Math.min(width * 0.14, 168);
-      tctx.font = `700 ${fontSize}px ${family}`;
-      const widest = Math.max(...lines.map((l) => tctx.measureText(l).width));
-      const maxW = width * (compact ? 0.88 : 0.82);
+      const baseSize = Math.min(width * 0.14, 168);
+      const widestAt = (ls: string[], size: number) => {
+        tctx.font = `700 ${size}px ${family}`;
+        return Math.max(...ls.map((l) => tctx.measureText(l).width));
+      };
+      // The English title sets the size: other languages may not be wider than it.
+      let maxW = width * (compact ? 0.88 : 0.82);
+      if (referenceText) maxW = Math.min(maxW, widestAt(splitLines(referenceText), baseSize));
+      let fontSize = baseSize;
+      const widest = widestAt(lines, fontSize);
       if (widest > maxW) fontSize *= maxW / widest;
       tctx.font = `700 ${fontSize}px ${family}`;
       tctx.textAlign = "center";
@@ -126,7 +139,8 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       });
 
       // Regular pixel grid over the lettering.
-      const cell = Math.max(compact ? 2 : 3, Math.round(fontSize / 52));
+      // Grid size from the base size, so a smaller title keeps the same dot texture.
+      const cell = Math.max(compact ? 2 : 3, Math.round(baseSize / 52));
       dotSize = cell - 0.6;
       const tdata = tctx.getImageData(0, 0, tc.width, tc.height).data;
       const targets: [number, number][] = [];
@@ -203,12 +217,11 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
         }
         const px0 = wide ? width * 0.26 - pw / 2 : (width - pw) / 2;
         const py0 = wide ? (height - ph) / 2 + height * 0.02 : height * 0.13;
-        // Same dot density in both themes (~14k dots); the contrast boost below is light-only.
+        // Same dot density in both themes; the contrast boost below is light-only.
         const light = document.documentElement.classList.contains("light");
-        const step = Math.max(
-          3,
-          Math.round(Math.sqrt((pw * ph) / Math.max(particles.length, 14000)))
-        );
+        // The grid depends only on the portrait's size, never on how many dots the
+        // title used, so the portrait looks the same in every language.
+        const step = Math.max(3, Math.round(Math.sqrt((pw * ph) / PHOTO_DOTS)));
         photoDot = Math.max(2, step * 0.36);
         const cw = Math.max(1, Math.round(pw / step));
         const ch = Math.max(1, Math.round(ph / step));
@@ -366,7 +379,7 @@ export function ParticleStage({ progress, reveal, photo, photoSrc, lead, text }:
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
-  }, [progress, reveal, photo, photoSrc, lead, text]);
+  }, [progress, reveal, photo, photoSrc, lead, text, referenceText]);
 
   return (
     <canvas
