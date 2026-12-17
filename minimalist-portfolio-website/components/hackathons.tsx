@@ -35,7 +35,7 @@ export function Hackathons({ locale }: { locale: Locale }) {
               <span className="text-muted-foreground/80">{t("hackathons.wormhole.year")}</span>
             </p>
             <div className="mt-16 md:mt-24">
-              <p className="text-7xl font-semibold leading-none tracking-tighter text-brand sm:text-8xl">
+              <p data-egg="trophy" className="cursor-pointer select-none text-7xl font-semibold leading-none tracking-tighter text-brand sm:text-8xl">
                 {t("hackathons.wormhole.rank")}
               </p>
               <p className="mt-4 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">

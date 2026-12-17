@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CustomCursor } from "@/components/custom-cursor";
+import { EasterEggs } from "@/components/easter-eggs";
 import { Locale } from "@/i18n/config";
 import { getTranslations } from "@/i18n";
 
@@ -46,6 +47,7 @@ export default async function LocaleLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <CustomCursor />
           {children}
+          <EasterEggs locale={locale} />
         </ThemeProvider>
         <Analytics />
       </body>
