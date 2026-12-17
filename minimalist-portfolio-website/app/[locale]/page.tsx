@@ -7,6 +7,7 @@ import { Hackathons } from "@/components/hackathons";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
 import { ScrollProgress } from "@/components/scroll-progress";
+import { TerminalMode } from "@/components/terminal-mode";
 import { getTranslations } from "@/i18n";
 import { Locale } from "@/i18n/config";
 
@@ -39,6 +40,7 @@ export default async function Page({
         <Contact locale={locale} />
       </main>
       <Footer locale={locale} />
+      <TerminalMode locale={locale} />
     </div>
   );
 }
